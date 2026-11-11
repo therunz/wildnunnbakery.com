@@ -751,6 +751,58 @@
       .venmo-panel.vis{ flex-direction: column; align-items: center; text-align: center; }
       .bqty{ gap: .5rem; }
     }
+
+    /* ── PICKUP DAY PICKER ── */
+    .pickup-picker{ position: relative; margin-bottom: 1rem; }
+    .pickup-trigger{
+      display: flex; align-items: center; gap: .9rem; width: 100%; text-align: left;
+      padding: .85rem 1.1rem; background: var(--parchment); border: 1px solid var(--border);
+      cursor: pointer; font-family: 'Crimson Pro', serif; color: var(--ink);
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .pickup-trigger:hover, .pickup-trigger[aria-expanded="true"]{ border-color: var(--sage); box-shadow: 0 0 0 3px rgba(74,94,58,.1); }
+    .pickup-trigger .pt-icon{ font-size: 1.4rem; }
+    .pickup-trigger .pt-text{ flex: 1; display: flex; flex-direction: column; gap: .1rem; min-width: 0; }
+    .pickup-trigger .pt-date{ font-family: 'IM Fell English', serif; font-style: italic; font-size: 1.15rem; color: var(--olivewood); }
+    .pickup-trigger .pt-sub{ font-style: italic; font-size: .84rem; color: var(--muted); }
+    .pickup-trigger .pt-change{
+      font-family: 'Cinzel', serif; font-size: .58rem; font-weight: 600;
+      letter-spacing: .16em; text-transform: uppercase; color: var(--rose); white-space: nowrap;
+    }
+    .pickup-cal{
+      position: absolute; z-index: 40; top: calc(100% + 6px); left: 0; width: min(360px, 100%);
+      background: var(--surface); border: 1px solid var(--border2);
+      box-shadow: 0 12px 36px var(--shadow); padding: 1rem 1rem .9rem;
+    }
+    .pickup-cal[hidden]{ display: none; }
+    .cal-head{ display: flex; align-items: center; justify-content: space-between; margin-bottom: .6rem; }
+    .cal-title{ font-family: 'IM Fell English', serif; font-style: italic; font-size: 1.1rem; color: var(--olivewood); }
+    .cal-nav{
+      width: 34px; height: 34px; border: 1px solid var(--border); background: var(--cream);
+      color: var(--bark); cursor: pointer; font-size: 1.2rem; line-height: 1;
+    }
+    .cal-nav:hover:not(:disabled){ border-color: var(--sage); background: var(--warm-mid); }
+    .cal-nav:disabled{ opacity: .35; cursor: default; }
+    .cal-dow, .cal-grid{ display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+    .cal-dow span{
+      text-align: center; font-family: 'Cinzel', serif; font-size: .55rem; font-weight: 600;
+      letter-spacing: .08em; text-transform: uppercase; color: #9a8a70; padding: .25rem 0;
+    }
+    .cal-dow span.pick{ color: var(--sage); }
+    .cal-day{
+      aspect-ratio: 1 / 1; display: flex; align-items: center; justify-content: center;
+      border: 1px solid transparent; background: none; font-family: 'Crimson Pro', serif;
+      font-size: .95rem; color: #9a8a70; cursor: default; padding: 0;
+    }
+    .cal-day.avail{ border-color: var(--sage); background: var(--cream); color: var(--olivewood); font-weight: 600; cursor: pointer; }
+    .cal-day.avail:hover{ background: var(--warm-mid); }
+    .cal-day.closed{ text-decoration: line-through; color: #b3a58b; }
+    .cal-day.sel, .cal-day.sel:hover{ background: var(--olivewood); border-color: var(--olivewood); color: var(--cream); }
+    .cal-day.today{ box-shadow: inset 0 -2px 0 var(--rose); }
+    .cal-note{
+      margin-top: .7rem; padding-top: .6rem; border-top: 1px dashed var(--border2);
+      font-style: italic; font-size: .8rem; color: var(--muted); line-height: 1.5;
+    }
 </style>
 </head>
 <body>
@@ -827,7 +879,7 @@
 
 <!-- BANNER -->
 <div class="banner">
-  <div class="banner-text" id="banner-deadline">✦ &nbsp; Orders Close Thursday at 8pm &nbsp;·&nbsp; Pickup or Delivery Sunday Noon–2pm &nbsp; ✦</div>
+  <div class="banner-text" id="banner-deadline">✦ &nbsp; Pickup or Delivery Sundays &amp; Wednesdays &nbsp;·&nbsp; Noon–2pm &nbsp; ✦</div>
   <div class="banner-pickup" id="banner-pickup-line"></div>
   <div class="banner-sub">Indiana Cottage Food</div>
 </div>
@@ -843,7 +895,7 @@
         <span class="menu-card-glyph">🍞</span>
         <h3>Sourdough Loaves</h3>
         <div class="price">from $10</div>
-        <p>Hand-shaped wild sourdough in three styles: classic, simple inclusions (like Cheddar and Cinnamon Brown Sugar), and premium inclusions (like Maple Nut, Apple Cider, and Honey Pistachio).</p>
+        <p>Hand-shaped wild sourdough in three styles: classic, simple inclusions (like Cheddar, Cinnamon Brown Sugar, and Pumpkin), and premium inclusions (like Maple Nut, Apple Cider, and Honey Pistachio).</p>
         <span class="card-gallery-hint">View Gallery →</span>
       </a>
       <a class="menu-card menu-card-link" href="gallery.html#cookies" title="View our Cookie Gallery">
@@ -898,10 +950,10 @@
         <p>A soft, pillowy 8-inch sourdough discard sandwich loaf — the everyday bread you didn't know you were missing. Perfect for sandwiches, toast, or just eating straight from the bag.</p>
       </div>
       <a class="menu-card menu-card-link" href="gallery.html#seasonal" title="View our Seasonal Special Gallery">
-        <span class="menu-card-glyph">🎃</span>
+        <span class="menu-card-glyph">🍊</span>
         <h3>Seasonal Special</h3>
-        <div class="price">$12</div>
-        <p>This season's special: <strong>Pumpkin Loaf</strong> — wild sourdough baked with pumpkin and warm fall spices. Autumn in every slice.</p>
+        <div class="price">$13</div>
+        <p>This season's special: <strong>Cranberry Orange Loaf</strong> — wild sourdough studded with tart cranberries and bright orange zest. Holiday cheer in every slice.</p>
         <span class="card-gallery-hint">View Gallery →</span>
       </a>
     </div>
@@ -955,13 +1007,13 @@
     <div class="about-inner">
       <p>The Wild Nunn Bakery started exactly how the best things do — not from a business plan, but from a genuine obsession. Weekend baking turned into neighbors asking for loaves. Loaves turned into a licensed cottage bakery right here in Indiana.</p>
       <p>Everything is made by hand, in small batches, with real ingredients and real fermentation time. No shortcuts. No preservatives. No sleeping in on Sunday — because we don't rest on Sunday.</p>
-      <p>We operate under Indiana's Cottage Food guidelines, which means our food comes from an actual home kitchen, made by an actual person who genuinely cares. Pickup is Sunday noon to 2pm. Orders close Thursday at 8pm. Don't miss the window.</p>
+      <p>We operate under Indiana's Cottage Food guidelines, which means our food comes from an actual home kitchen, made by an actual person who genuinely cares. Pickup is Sundays and Wednesdays, noon to 2pm. Orders close at 10pm — the Wednesday before a Sunday pickup, or the Saturday before a Wednesday pickup. Don't miss the window.</p>
     </div>
 
     <!-- Suggestion box -->
     <div class="suggestion-box">
       <h3>🌾 Craving something you don't see here?</h3>
-      <p>Our menu is alive and we're always down to experiment. Got a wild idea, a flavor obsession, or a deeply specific vision for what sourdough could be? Tell us. The worst we can say is "not yet." The best we can say is "pick up Sunday."</p>
+      <p>Our menu is alive and we're always down to experiment. Got a wild idea, a flavor obsession, or a deeply specific vision for what sourdough could be? Tell us. The worst we can say is "not yet." The best we can say is "pick up this week."</p>
       <div class="suggestion-row">
         <input type="text" id="suggestion-input" placeholder="What are you craving?" />
         <button class="btn" onclick="sendSuggestion()" style="white-space:nowrap;">Send It →</button>
@@ -978,11 +1030,11 @@
   <div class="section-inner">
     <div class="section-eyebrow">Pre-Order</div>
     <h2 class="section-title">Place Your<br><em>Order</em></h2>
-    <p class="section-body">Select your items below. Orders close Thursday at 8pm EST.</p>
+    <p class="section-body">Pick your day and select your items below. Pickup is Sundays &amp; Wednesdays — orders close 10pm ET, Wednesday for Sunday pickup and Saturday for Wednesday pickup.</p>
 
     <div class="order-card">
       <div class="order-card-header">
-        <div class="pickup-display" id="header-pickup-label">Next Pickup or Delivery</div>
+        <div class="pickup-display" id="header-pickup-label">Your Pickup or Delivery Day</div>
         <div class="pickup-date" id="header-pickup-date">Loading...</div>
         <div class="deadline-note" id="header-deadline-note">Loading...</div>
       </div>
@@ -1000,6 +1052,25 @@
         <div class="form-row opt">
           <label>Email</label>
           <input type="email" id="f-email" placeholder="you@example.com"/>
+        </div>
+
+        <div class="fsec">Pickup or Delivery Day</div>
+        <div class="pickup-picker" id="pickup-picker">
+          <button type="button" class="pickup-trigger" id="pickup-trigger" aria-haspopup="dialog" aria-expanded="false" onclick="togglePickupCal()">
+            <span class="pt-icon">📅</span>
+            <span class="pt-text"><span class="pt-date" id="pt-date">Loading…</span><span class="pt-sub" id="pt-sub"></span></span>
+            <span class="pt-change">Change</span>
+          </button>
+          <div class="pickup-cal" id="pickup-cal" role="dialog" aria-label="Choose a pickup day" hidden>
+            <div class="cal-head">
+              <button type="button" class="cal-nav" id="cal-prev" aria-label="Previous month" onclick="shiftCal(-1)">‹</button>
+              <div class="cal-title" id="cal-title"></div>
+              <button type="button" class="cal-nav" id="cal-next" aria-label="Next month" onclick="shiftCal(1)">›</button>
+            </div>
+            <div class="cal-dow" id="cal-dow"></div>
+            <div class="cal-grid" id="cal-grid"></div>
+            <div class="cal-note" id="cal-note"></div>
+          </div>
         </div>
 
         <div class="fsec">Choose Your Items</div>
@@ -1343,14 +1414,14 @@
           <div class="item-row" id="row-seasonal">
             <div class="item-row-header" onclick="toggleItem('seasonal')">
               <div class="item-row-left">
-                <span>🎃</span>
-                <div><div class="item-row-name">Pumpkin Loaf <span style="font-size:.7rem;color:var(--sage);font-family:'Cinzel',serif;letter-spacing:.08em;">SEASONAL</span></div><div class="item-row-price">$12</div></div>
+                <span>🍊</span>
+                <div><div class="item-row-name">Cranberry Orange Loaf <span style="font-size:.7rem;color:var(--sage);font-family:'Cinzel',serif;letter-spacing:.08em;">SEASONAL</span></div><div class="item-row-price">$13</div></div>
               </div>
               <div class="item-row-toggle" id="tog-seasonal">+</div>
             </div>
             <div class="item-builder" id="builder-seasonal">
-              <h4>🎃 Pumpkin Loaf — Seasonal Special</h4>
-              <p style="font-style:italic;font-size:.88rem;color:var(--muted);margin-bottom:.9rem;">Wild sourdough baked with pumpkin and warm fall spices. $12 per loaf — available while the season lasts.</p>
+              <h4>🍊 Cranberry Orange Loaf — Seasonal Special</h4>
+              <p style="font-style:italic;font-size:.88rem;color:var(--muted);margin-bottom:.9rem;">Wild sourdough studded with tart cranberries and bright orange zest. $13 per loaf — available while the season lasts.</p>
               <div class="bqty">
                 <button class="qbtn" onclick="changeSeasonalQty(-1)">−</button>
                 <span class="qdisplay" id="seasonal-qty-d">1</span>
@@ -1488,7 +1559,7 @@
           <button class="paybtn" onclick="selectPay('pickup')" id="pay-pickup">
             <span class="picon">🤝</span>
             <div class="pname">Pay at Pickup</div>
-            <div class="psub">Cash or check on Sunday</div>
+            <div class="psub">Cash at pickup</div>
           </button>
         </div>
 
@@ -1503,12 +1574,12 @@
         </div>
 
         <div class="pickup-panel" id="pickup-panel">
-          Pay on Sunday at pickup — cash only. See you noon to 2pm! 🌿
+          <span id="pickup-panel-text">Pay at pickup — cash only. See you noon to 2pm! 🌿</span>
         </div>
 
         <!-- DEADLINE BAR -->
         <div class="deadline-bar">
-          <strong id="deadline-bar-text">Pickup Sunday · Noon to 2pm</strong>
+          <strong id="deadline-bar-text">Pickup or Delivery · Sundays &amp; Wednesdays · Noon to 2pm</strong>
         </div>
 
         <!-- FINE PRINT -->
@@ -1562,7 +1633,7 @@
         <div class="cicon">🕐</div>
         <div>
           <div class="clabel">Pickup</div>
-          <div class="cvalue">Sunday · Noon to 2:00pm<small>Orders close Thursday at 8pm EST</small></div>
+          <div class="cvalue">Sundays &amp; Wednesdays · Noon to 2:00pm<small>Orders close 10pm ET — Wednesday for Sunday, Saturday for Wednesday</small></div>
         </div>
       </div>
     </div>
@@ -1580,82 +1651,184 @@
 const FORMSPREE_ID = 'xgodegqe';
 
 // ─────────────────────────────────────────
-// PICKUP DATE LOGIC
-// Cutoff: Thursday 8pm EST
-// After cutoff → next Sunday + 1 week
-// Before cutoff → next Sunday
+// PICKUP DAY LOGIC
+// Pickup days are Sunday + Wednesday. Each pickup day closes for orders
+// 4 days ahead at 10pm Eastern:
+//   Wednesday pickup → order by Saturday 10pm
+//   Sunday pickup    → order by Wednesday 10pm
+// All of this is computed in Eastern time, not the visitor's own clock.
 // ─────────────────────────────────────────
-function getPickupSunday() {
-  // Work in EST (UTC-5 standard / UTC-4 DST)
-  const now = new Date();
-  // Get current time in EST
-  const estOffset = -5 * 60; // will check DST below
-  const utcMs = now.getTime() + now.getTimezoneOffset() * 60000;
-  // Determine DST: US DST is second Sunday March - first Sunday November
-  const jan = new Date(now.getFullYear(), 0, 1);
-  const jul = new Date(now.getFullYear(), 6, 1);
-  const stdOffset = Math.max(jan.getTimezoneOffset(), jul.getTimezoneOffset());
-  const isDST = now.getTimezoneOffset() < stdOffset;
-  const estMs = utcMs + (isDST ? -4 : -5) * 3600000;
-  const est = new Date(estMs);
+const PICKUP_DAYS = [0, 3];                                       // 0 = Sunday, 3 = Wednesday
+const PICKUP_HOURS = { 0: ['Noon', '2pm'], 3: ['Noon', '2pm'] };  // [opens, closes] per pickup weekday
+const CUTOFF_LEAD_DAYS = 4;                                       // orders close this many days before pickup
+const CUTOFF_HOUR = 22;                                           // ...at 10pm Eastern
+const CUTOFF_LABEL = '10pm ET';
+const PICKUP_WINDOW_DAYS = 56;                                    // how far ahead the calendar lets people book
+const DAY_MS = 86400000;
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const MONTHS3 = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const DAYS3 = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 
-  const dow = est.getDay(); // 0=Sun, 1=Mon ... 4=Thu ... 6=Sat
-  const hours = est.getHours();
-  const minutes = est.getMinutes();
-
-  // Days until next Sunday
-  const daysToSun = dow === 0 ? 7 : 7 - dow;
-  // Is it past Thursday 8pm EST?
-  const pastCutoff = dow > 4 || (dow === 4 && (hours > 20 || (hours === 20 && minutes >= 0)));
-
-  let targetSunday = new Date(est);
-  targetSunday.setDate(est.getDate() + daysToSun);
-  if (pastCutoff) {
-    targetSunday.setDate(targetSunday.getDate() + 7);
+// Eastern "wall clock" for an instant. wall = ms as if that Eastern clock time were UTC.
+function etParts(dt) {
+  let p = {};
+  try {
+    new Intl.DateTimeFormat('en-US', {
+      timeZone: 'America/New_York', hourCycle: 'h23',
+      year: 'numeric', month: 'numeric', day: 'numeric',
+      hour: 'numeric', minute: 'numeric', second: 'numeric'
+    }).formatToParts(dt).forEach(function (x) { if (x.type !== 'literal') p[x.type] = parseInt(x.value, 10); });
+  } catch (e) {
+    p = { year: dt.getFullYear(), month: dt.getMonth() + 1, day: dt.getDate(), hour: dt.getHours(), minute: dt.getMinutes(), second: dt.getSeconds() };
   }
-
-  return targetSunday;
+  if (p.hour === 24) p.hour = 0;
+  return { y: p.year, m: p.month, d: p.day, wall: Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second) };
 }
+function nowET() { return etParts(new Date()); }
+function todayET(now) { return new Date(Date.UTC(now.y, now.m - 1, now.d)); }
 
-function formatDate(d) {
-  const months = ['January','February','March','April','May','June',
-                  'July','August','September','October','November','December'];
-  const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
-  return `${days[d.getDay()]}, ${months[d.getMonth()]} ${d.getDate()}`;
+// Dates below are UTC-midnight Date objects used purely as calendar days.
+function cutoffDate(date) { return new Date(date.getTime() - CUTOFF_LEAD_DAYS * DAY_MS); }
+function cutoffWall(date) { return cutoffDate(date).getTime() + CUTOFF_HOUR * 3600000; }
+function pickupAvailable(date, now) {
+  return PICKUP_DAYS.includes(date.getUTCDay()) && now.wall < cutoffWall(date);
 }
-
-function formatShort(d) {
-  const months = ['Jan','Feb','Mar','Apr','May','Jun',
-                  'Jul','Aug','Sep','Oct','Nov','Dec'];
-  return `${months[d.getMonth()]} ${d.getDate()}`;
+function listPickupDates(now) {
+  const out = [];
+  const t = todayET(now);
+  for (let i = 0; i <= PICKUP_WINDOW_DAYS; i++) {
+    const d = new Date(t.getTime() + i * DAY_MS);
+    if (pickupAvailable(d, now)) out.push(d);
+  }
+  return out;
 }
+function earliestPickup(now) { return listPickupDates(now)[0] || null; }
 
-let pickupSunday = getPickupSunday();
-let pickupDateStr = formatDate(pickupSunday);
-let pickupShortStr = formatShort(pickupSunday);
+function formatDate(d) { return `${DAYS[d.getUTCDay()]}, ${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}`; }
+function formatShort(d) { return `${DAYS3[d.getUTCDay()]} ${MONTHS3[d.getUTCMonth()]} ${d.getUTCDate()}`; }
+function hoursText(d, sep) { const h = PICKUP_HOURS[d.getUTCDay()]; return h[0] + sep + h[1]; }
+function cutoffLabel(d) { return `${formatDate(cutoffDate(d))} at ${CUTOFF_LABEL}`; }
 
-// Update all date references on page
+// ── Selected pickup day + page text ──
+let pickupSel = null;
+let pickupDateStr = '';
+let pickupShortStr = '';
+let calView = { y: 0, m: 0 };
+
+function byId(id) { return document.getElementById(id); }
+
 function updateDates() {
-  // Banner
-  const bannerPick = document.getElementById('banner-pickup-line');
-  if (bannerPick) bannerPick.textContent = `Next pickup or delivery: ${pickupDateStr} · Noon–2pm`;
+  const first = earliestPickup(nowET()) || pickupSel;
+  const bannerPick = byId('banner-pickup-line');
+  if (bannerPick && first) bannerPick.textContent = `Next pickup or delivery: ${formatDate(first)} · Order by ${cutoffLabel(first)}`;
+  if (!pickupSel) return;
 
-  // Order card header
-  const hDate = document.getElementById('header-pickup-date');
-  if (hDate) hDate.textContent = `${pickupDateStr} · Noon to 2pm`;
-
-  const hNote = document.getElementById('header-deadline-note');
-  if (hNote) {
-    const est = new Date(pickupSunday);
-    est.setDate(est.getDate() - 3);
-    hNote.textContent = `Order by ${formatDate(est)} at 8pm EST to make this pickup or delivery`;
-  }
-
-  // Deadline bar
-  const dbText = document.getElementById('deadline-bar-text');
-  if (dbText) dbText.textContent = `Pickup or Delivery ${pickupDateStr} · Noon to 2pm`;
+  const hours = hoursText(pickupSel, ' to ');
+  const hDate = byId('header-pickup-date');
+  if (hDate) hDate.textContent = `${pickupDateStr} · ${hours}`;
+  const hNote = byId('header-deadline-note');
+  if (hNote) hNote.textContent = `Order by ${cutoffLabel(pickupSel)} to make this pickup or delivery`;
+  const dbText = byId('deadline-bar-text');
+  if (dbText) dbText.textContent = `Pickup or Delivery ${pickupDateStr} · ${hours}`;
+  const pp = byId('pickup-panel-text');
+  if (pp) pp.textContent = `Pay at pickup on ${DAYS[pickupSel.getUTCDay()]} — cash only. See you ${hours.toLowerCase()}! 🌿`;
+  const ptDate = byId('pt-date');
+  if (ptDate) ptDate.textContent = pickupDateStr;
+  const ptSub = byId('pt-sub');
+  if (ptSub) ptSub.textContent = `${hours} · Order by ${cutoffLabel(pickupSel)}`;
 }
-updateDates();
+
+function setPickup(date) {
+  pickupSel = date;
+  pickupDateStr = formatDate(date);
+  pickupShortStr = formatShort(date);
+  updateDates();
+}
+
+// ── Calendar pop-out ──
+function renderCal() {
+  const now = nowET();
+  const today = todayET(now);
+  const maxDate = new Date(today.getTime() + PICKUP_WINDOW_DAYS * DAY_MS);
+  const grid = byId('cal-grid');
+  grid.innerHTML = '';
+
+  byId('cal-title').textContent = `${MONTHS[calView.m]} ${calView.y}`;
+  const viewIdx = calView.y * 12 + calView.m;
+  byId('cal-prev').disabled = viewIdx <= today.getUTCFullYear() * 12 + today.getUTCMonth();
+  byId('cal-next').disabled = viewIdx >= maxDate.getUTCFullYear() * 12 + maxDate.getUTCMonth();
+
+  const startDow = new Date(Date.UTC(calView.y, calView.m, 1)).getUTCDay();
+  const dim = new Date(Date.UTC(calView.y, calView.m + 1, 0)).getUTCDate();
+  for (let i = 0; i < startDow; i++) grid.appendChild(document.createElement('span'));
+
+  for (let day = 1; day <= dim; day++) {
+    const date = new Date(Date.UTC(calView.y, calView.m, day));
+    const isPickupDay = PICKUP_DAYS.includes(date.getUTCDay());
+    const inWindow = date >= today && date <= maxDate;
+    const avail = inWindow && pickupAvailable(date, now);
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = day;
+    b.className = 'cal-day'
+      + (avail ? ' avail' : '')
+      + (isPickupDay && !avail && date >= today ? ' closed' : '')
+      + (pickupSel && date.getTime() === pickupSel.getTime() ? ' sel' : '')
+      + (date.getTime() === today.getTime() ? ' today' : '');
+    b.disabled = !avail;
+    if (avail) {
+      b.setAttribute('aria-label', formatDate(date));
+      b.onclick = function () { setPickup(date); closeCal(); };
+    } else if (isPickupDay && date >= today) {
+      b.title = date > maxDate ? 'Not open for ordering yet' : 'Orders for this day have closed';
+    }
+    grid.appendChild(b);
+  }
+}
+
+function buildCalStatic() {
+  const dow = byId('cal-dow');
+  dow.innerHTML = '';
+  ['Su','Mo','Tu','We','Th','Fr','Sa'].forEach(function (l, i) {
+    const s = document.createElement('span');
+    s.textContent = l;
+    if (PICKUP_DAYS.includes(i)) s.className = 'pick';
+    dow.appendChild(s);
+  });
+  byId('cal-note').textContent = PICKUP_DAYS.map(function (d) {
+    return `${DAYS[d]} pickup: order by ${DAYS[(d - CUTOFF_LEAD_DAYS + 7) % 7]} ${CUTOFF_LABEL}`;
+  }).join(' · ');
+}
+
+function openCal() {
+  calView = { y: pickupSel.getUTCFullYear(), m: pickupSel.getUTCMonth() };
+  renderCal();
+  byId('pickup-cal').hidden = false;
+  byId('pickup-trigger').setAttribute('aria-expanded', 'true');
+}
+function closeCal() {
+  const c = byId('pickup-cal');
+  if (c) c.hidden = true;
+  const t = byId('pickup-trigger');
+  if (t) t.setAttribute('aria-expanded', 'false');
+}
+function togglePickupCal() { byId('pickup-cal').hidden ? openCal() : closeCal(); }
+function shiftCal(delta) {
+  let m = calView.m + delta, y = calView.y;
+  if (m < 0) { m = 11; y--; }
+  if (m > 11) { m = 0; y++; }
+  calView = { y: y, m: m };
+  renderCal();
+}
+
+buildCalStatic();
+(function () { const first = earliestPickup(nowET()); if (first) setPickup(first); })();
+document.addEventListener('click', function (e) {
+  const p = byId('pickup-picker');
+  if (p && !p.contains(e.target)) closeCal();
+});
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeCal(); });
 
 // ─────────────────────────────────────────
 // STATE
@@ -1678,7 +1851,7 @@ const S = {
 };
 
 const LP={plain:10,simple:12,premium:14};
-const SF=['Cinnamon Brown Sugar','Cheddar','Everything Bagel'];
+const SF=['Pumpkin','Cinnamon Brown Sugar','Cheddar','Everything Bagel'];
 const PF=['Maple Nut','Apple Cider','Cheddar Jalapeño','Roasted Garlic Mozzarella','Dark Chocolate Croissant Loaf','Strawberry','Cabernet (Wine, Rosemary & Cracked Pepper)','Honey Pistachio','PB&J'];
 
 function toggleItem(k){
@@ -1858,7 +2031,7 @@ function calcOrder(){
       if(bq>0){lines.push({label:`Soft Sandwich Bread ×${bq} loaves (LARGE — subject to confirmation)`,price:0,bulk:true});hasBulk=true;}
     } else {lines.push({label:`Soft Sandwich Bread ×${S.sandwich.qty} loaves`,price:6*S.sandwich.qty});total+=6*S.sandwich.qty;}
   }
-  if(S.seasonal.on){lines.push({label:`Pumpkin Loaf (Seasonal) ×${S.seasonal.qty}`,price:12*S.seasonal.qty});total+=12*S.seasonal.qty;}
+  if(S.seasonal.on){lines.push({label:`Cranberry Orange Loaf (Seasonal) ×${S.seasonal.qty}`,price:13*S.seasonal.qty});total+=13*S.seasonal.qty;}
 
   return{lines,total,hasBulk};
 }
@@ -2131,7 +2304,7 @@ function validateDeliveryAddress(place) {
     S.delivery.fee = 0;
     S.delivery.address = '';
     showDeliveryResult('ky', '🍃 Across the State Line', 
-      "We love our Kentucky neighbors — truly — but Indiana cottage food law means we cannot deliver across state lines. You're always welcome to cross the bridge and pick up in Indiana on Sunday!",
+      "We love our Kentucky neighbors — truly — but Indiana cottage food law means we cannot deliver across state lines. You're always welcome to cross the bridge and pick up in Indiana on a Sunday or Wednesday!",
       false);
     updateSummary();
     return;
@@ -2166,7 +2339,7 @@ function validateDeliveryAddress(place) {
     S.delivery.confirmed = false;
     S.delivery.fee = 0;
     showDeliveryResult('out', `📍 Just Outside Our Range (${distRounded} mi away)`,
-      `We're sorry — ${place.formatted_address} is ${distRounded} miles from Charlestown, which is just beyond our 10-mile delivery radius. We'd love to see you at Sunday pickup instead!`,
+      `We're sorry — ${place.formatted_address} is ${distRounded} miles from Charlestown, which is just beyond our 10-mile delivery radius. We'd love to see you at pickup instead!`,
       false);
   }
   updateSummary();
@@ -2198,6 +2371,14 @@ async function submitOrder(){
   const{lines,total,hasBulk}=calcOrder();
   if(!lines.length){alert('Please select at least one item.');return;}
 
+  // Re-check the chosen day in case the page sat open past a cutoff
+  if(!pickupSel||!pickupAvailable(pickupSel,nowET())){
+    const next=earliestPickup(nowET());
+    if(next){setPickup(next);}
+    alert("Orders for that pickup day have just closed. We've moved you to the next available day"+(next?" — "+formatDate(next):"")+". Please check it and submit again.");
+    return;
+  }
+
   const email=document.getElementById('f-email').value;
   const note=document.getElementById('f-note')?document.getElementById('f-note').value:'';
   const allergies=getAllergies();
@@ -2214,7 +2395,7 @@ async function submitOrder(){
     'Customer Name':name,
     'Phone':phone||'Not provided',
     'Email':email||'Not provided',
-    'Pickup or Delivery Date':pickupDateStr+' · Noon to 2pm',
+    'Pickup or Delivery Date':pickupDateStr+' · '+hoursText(pickupSel,' to '),
     'Order':orderText,
     'Estimated Total':totalText,
     'Payment Method':S.pay==='venmo'?'Venmo (pre-pay)':S.pay==='pickup'?'Pay at Pickup':'Not selected',

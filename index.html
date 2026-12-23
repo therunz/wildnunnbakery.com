@@ -1066,7 +1066,7 @@
           <input type="tel" id="f-phone" placeholder="(555) 555-5555"/>
         </div>
         <div class="form-row opt">
-          <label>Email</label>
+          <label>Email (needed for card payments)</label>
           <input type="email" id="f-email" placeholder="you@example.com"/>
         </div>
 
@@ -1494,9 +1494,9 @@ const MAX_ORDER_ITEMS = 20;   // most items in one online order (a loaf, pack, d
 const LARGE_ORDER_AT  = 6;    // flags the order email as LARGE from this many items
 
 // ── Fill in all three to turn on card payments (none of these are secret) ──
-const SQUARE_WORKER_URL  = 'https://baker-checkout.cody-l-nunn.workers.dev/';   // https://bakery-checkout.YOURNAME.workers.dev
-const SQUARE_APP_ID      = 'sandbox-sq0idb-idZ1-lGDptx3XDbR8g3dTw';   // starts "sandbox-sq0idb-" (testing) or "sq0idp-" (live)
-const SQUARE_LOCATION_ID = 'LD3KRPZTKBC6M';
+const SQUARE_WORKER_URL  = 'https://baker-checkout.cody-l-nunn.workers.dev/';
+const SQUARE_APP_ID      = 'sq0idp-3RvmS9sLki1zczdvqeDA6A';   // starts "sandbox-sq0idb-" (testing) or "sq0idp-" (live)
+const SQUARE_LOCATION_ID = 'LRY1MK11E4EM0';   // sandbox: change when you go live
 // NEVER put the access token in this file. It lives only in Cloudflare.
 
 function slug(t){ return t.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''); }
@@ -2021,6 +2021,7 @@ async function submitOrder(){
   const{lines,total,count}=calcOrder();
   if(!lines.length){alert('Please select at least one item.');return;}
   if(!S.pay){alert('Please choose how you want to pay.');return;}
+  if(S.pay==='card'&&!/^\S+@\S+\.\S+$/.test(document.getElementById('f-email').value.trim())){alert('Please enter your email so we can send your receipt.');return;}
   if(S.delivery.selected&&!S.delivery.confirmed){alert('Check your address and tap "Add Delivery", or choose "No" for delivery.');return;}
 
   // Re-check the chosen day in case the page sat open past a cutoff
@@ -2113,7 +2114,7 @@ async function submitOrder(){
         <a href="https://venmo.com/wildnunnbakery" target="_blank" rel="noopener" style="display:inline-block;background:#008CFF;color:#fff;font-family:'Cinzel',serif;font-size:.65rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;padding:.75rem 1.4rem;text-decoration:none;">💙 Pay with Venmo @wildnunnbakery →</a>
         <br><br><span style="font-size:.82rem;color:var(--muted);">Include your name and order total in the Venmo note. Sarah will confirm your order once payment is received.</span>`
       :paid
-      ?`<strong>Paid by card.</strong>`+(paid.receiptUrl?` <a href="${paid.receiptUrl}" target="_blank" rel="noopener" style="color:var(--rose)">View your receipt</a>`:'')
+      ?`<strong>Paid by card.</strong>`+(paid.emailed?' A receipt is on its way to your email.':'')+(paid.receiptUrl?` <a href="${paid.receiptUrl}" target="_blank" rel="noopener" style="color:var(--rose)">View your receipt</a>`:'')
       :`Please bring cash to pickup.`;
     status.innerHTML=`✦ Your order for ${delivery?'delivery':'pickup'} on <strong>${pickupDateStr}</strong> has been sent to Sarah!<br><br><strong>Order Total: ${totalText}</strong><br><br>${payText}`;
     status.scrollIntoView({behavior:'smooth',block:'center'});

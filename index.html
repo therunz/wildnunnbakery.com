@@ -735,6 +735,20 @@
     }
     .delivery-checking.show{ display: block; }
 
+    /* ── VARIANT ROWS ── */
+    .vgroup{ font-family: 'Cinzel', serif; font-size: .55rem; font-weight: 600; letter-spacing: .15em; text-transform: uppercase; color: var(--sage); margin: .9rem 0 .35rem; }
+    .vrow{ display: flex; align-items: center; justify-content: space-between; gap: .8rem; background: var(--cream); border: 1px solid var(--border); padding: .5rem .8rem; margin-bottom: .35rem; }
+    .vrow.has{ border-color: var(--sage); background: var(--warm-mid); }
+    .vname{ font-style: italic; font-size: .95rem; line-height: 1.35; }
+    .vprice{ display: block; font-style: normal; font-family: 'Cinzel', serif; font-size: .55rem; letter-spacing: .08em; color: var(--rose); }
+    .vrow .bqty{ margin: 0; flex-wrap: nowrap; }
+    .qbtn:disabled{ opacity: .3; cursor: not-allowed; }
+    .item-count{ font-family: 'Cinzel', serif; font-size: .6rem; font-weight: 600; background: var(--sage); color: var(--cream); padding: .1rem .5rem; }
+    .item-count:empty{ display: none; }
+    .limit-note{ font-style: italic; font-size: .9rem; background: var(--rose-pale); border-left: 3px solid var(--rose); padding: .8rem 1.1rem; margin-bottom: 1rem; color: var(--bark); display: none; }
+    .limit-note.vis{ display: block; }
+    #vacation-banner{ display: none; background: var(--rose); color: var(--cream); text-align: center; padding: .7rem 1.5rem; font-family: 'Cinzel', serif; font-size: .68rem; letter-spacing: .12em; text-transform: uppercase; }
+
     /* ── ANIMATIONS ── */
     @keyframes fadeUp{
       from{ opacity: 0; transform: translateY(22px); }
@@ -854,6 +868,8 @@
 })();
 </script>
 
+<div id="vacation-banner"></div>
+
 <!-- HERO -->
 <section class="hero" id="hero">
   <div class="logo-wrap">
@@ -921,7 +937,7 @@
       <div class="menu-card">
         <span class="menu-card-glyph">🥯</span>
         <h3>Bagels</h3>
-        <div class="price">$12 Half Dozen</div>
+        <div class="price">Plain $8 · Everything or Blueberry $10 / Half Dozen</div>
         <p>Hand-rolled sourdough bagels with a proper chew. Because someone has to do it right in Indiana.</p>
       </div>
       <div class="menu-card">
@@ -1074,396 +1090,10 @@
         </div>
 
         <div class="fsec">Choose Your Items</div>
-        <p style="font-style:italic;font-size:.88rem;color:var(--muted);margin-bottom:1rem;">Tap an item to add it to your order — options appear right below each selection.</p>
+        <p style="font-style:italic;font-size:.88rem;color:var(--muted);margin-bottom:1rem;">Tap an item to see the options, then use + to say how many of each you want.</p>
 
-        <div class="item-list">
-
-          <!-- LOAF -->
-          <div class="item-row" id="row-loaf">
-            <div class="item-row-header" onclick="toggleItem('loaf')">
-              <div class="item-row-left">
-                <span>🍞</span>
-                <div><div class="item-row-name">Sourdough Loaf</div><div class="item-row-price">from $10</div></div>
-              </div>
-              <div class="item-row-toggle" id="tog-loaf">+</div>
-            </div>
-            <div class="item-builder" id="builder-loaf">
-              <h4>🍞 Sourdough Loaves</h4>
-              <div class="bqty">
-                <button class="qbtn" onclick="changeLoafQty(-1)">−</button>
-                <span class="qdisplay" id="loaf-qty-d">1</span>
-                <button class="qbtn" onclick="changeLoafQty(1)">+</button>
-                <span class="qlabel">loaves (max 5)</span>
-                <button class="moar-btn" id="loaf-moar" onclick="triggerBulk('loaf')">✦ Need more?</button>
-              </div>
-              <div class="bulk-panel" id="bulk-loaf">
-                <div class="bulk-title">Large Order — Subject to Confirmation</div>
-                <p>We'll confirm availability before your order is finalized. How many loaves total?</p>
-                <input type="number" id="bulk-loaf-qty" min="6" max="50" placeholder="e.g. 10" oninput="updateSummary()"/>
-              </div>
-              <div id="loaf-entries"></div>
-            </div>
-          </div>
-
-          <!-- COOKIES -->
-          <div class="item-row" id="row-cookies">
-            <div class="item-row-header" onclick="toggleItem('cookies')">
-              <div class="item-row-left">
-                <span>🍪</span>
-                <div><div class="item-row-name">Cookies</div><div class="item-row-price">$12 half dozen</div></div>
-              </div>
-              <div class="item-row-toggle" id="tog-cookies">+</div>
-            </div>
-            <div class="item-builder" id="builder-cookies">
-              <h4>🍪 Sourdough Cookies</h4>
-              <div class="inc-label" style="margin-bottom:.5rem;">Flavor</div>
-              <div class="pill-group" style="margin-bottom:1rem;">
-                <label class="rpill">
-                  <input type="radio" name="cookie-flavor" value="choc" checked onchange="S.cookies.flavor=this.value;updateSummary()">
-                  🍫 Chocolate Chip
-                </label>
-                <label class="rpill">
-                  <input type="radio" name="cookie-flavor" value="pb" onchange="S.cookies.flavor=this.value;updateSummary()">
-                  🥜 Peanut Butter
-                </label>
-                <label class="rpill">
-                  <input type="radio" name="cookie-flavor" value="wcmn" onchange="S.cookies.flavor=this.value;updateSummary()">
-                  🍪 White Choc Macadamia Nut
-                </label>
-                <label class="rpill">
-                  <input type="radio" name="cookie-flavor" value="dbchoc" onchange="S.cookies.flavor=this.value;updateSummary()">
-                  🍫🍫 Double Chocolate Chip
-                </label>
-                <label class="rpill">
-                  <input type="radio" name="cookie-flavor" value="snick" onchange="S.cookies.flavor=this.value;updateSummary()">
-                  🌀 Snickerdoodle
-                </label>
-                <label class="rpill">
-                  <input type="radio" name="cookie-flavor" value="chocpb" onchange="S.cookies.flavor=this.value;updateSummary()">
-                  🍫🥜 Chocolate Peanut Butter
-                </label>
-                <label class="rpill">
-                  <input type="radio" name="cookie-flavor" value="pumpsnick" onchange="S.cookies.flavor=this.value;updateSummary()">
-                  🎃 Pumpkin Snickerdoodle
-                </label>
-                <label class="rpill">
-                  <input type="radio" name="cookie-flavor" value="mm" onchange="S.cookies.flavor=this.value;updateSummary()">
-                  🍬 M&amp;M
-                </label>
-              </div>
-              <div class="bqty">
-                <button class="qbtn" onclick="changePackQty('cookies',-1)">−</button>
-                <span class="qdisplay" id="cookies-qty-d">1</span>
-                <button class="qbtn" onclick="changePackQty('cookies',1)">+</button>
-                <span class="qlabel">orders (max 5)</span>
-                <button class="moar-btn" id="cookies-moar" onclick="triggerBulk('cookies')">✦ Need more?</button>
-              </div>
-              <div class="bulk-panel" id="bulk-cookies">
-                <div class="bulk-title">Large Order — Subject to Confirmation</div>
-                <p>How many total? We'll confirm before finalizing.</p>
-                <input type="number" id="bulk-cookies-qty" min="7" max="200" placeholder="e.g. 24" oninput="updateSummary()"/>
-              </div>
-              <div class="inc-label">Amount per Order</div>
-              <div class="pack-row" id="cookies-packs"></div>
-            </div>
-          </div>
-
-          <!-- HOTDOG -->
-          <div class="item-row" id="row-hotdog">
-            <div class="item-row-header" onclick="toggleItem('hotdog')">
-              <div class="item-row-left">
-                <span>🌭</span>
-                <div><div class="item-row-name">Hotdog Buns</div><div class="item-row-price">4pk $6 · 6pk $8</div></div>
-              </div>
-              <div class="item-row-toggle" id="tog-hotdog">+</div>
-            </div>
-            <div class="item-builder" id="builder-hotdog">
-              <h4>🌭 Hotdog Buns</h4>
-              <div class="bqty">
-                <button class="qbtn" onclick="changePackQty('hotdog',-1)">−</button>
-                <span class="qdisplay" id="hotdog-qty-d">1</span>
-                <button class="qbtn" onclick="changePackQty('hotdog',1)">+</button>
-                <span class="qlabel">packs (max 5)</span>
-                <button class="moar-btn" id="hotdog-moar" onclick="triggerBulk('hotdog')">✦ Need more?</button>
-              </div>
-              <div class="bulk-panel" id="bulk-hotdog">
-                <div class="bulk-title">Large Order — Subject to Confirmation</div>
-                <p>How many packs total? We'll confirm before finalizing.</p>
-                <input type="number" id="bulk-hotdog-qty" min="6" max="50" placeholder="e.g. 8" oninput="updateSummary()"/>
-              </div>
-              <div class="inc-label" style="margin-top:.6rem;">Pack Size</div>
-              <div class="pack-row" id="hotdog-packs"></div>
-            </div>
-          </div>
-
-          <!-- BURGER -->
-          <div class="item-row" id="row-burger">
-            <div class="item-row-header" onclick="toggleItem('burger')">
-              <div class="item-row-left">
-                <span>🍔</span>
-                <div><div class="item-row-name">Hamburger Buns</div><div class="item-row-price">4pk $6 · 6pk $8</div></div>
-              </div>
-              <div class="item-row-toggle" id="tog-burger">+</div>
-            </div>
-            <div class="item-builder" id="builder-burger">
-              <h4>🍔 Hamburger Buns</h4>
-              <div class="bqty">
-                <button class="qbtn" onclick="changePackQty('burger',-1)">−</button>
-                <span class="qdisplay" id="burger-qty-d">1</span>
-                <button class="qbtn" onclick="changePackQty('burger',1)">+</button>
-                <span class="qlabel">packs (max 5)</span>
-                <button class="moar-btn" id="burger-moar" onclick="triggerBulk('burger')">✦ Need more?</button>
-              </div>
-              <div class="bulk-panel" id="bulk-burger">
-                <div class="bulk-title">Large Order — Subject to Confirmation</div>
-                <p>How many packs total?</p>
-                <input type="number" id="bulk-burger-qty" min="6" max="50" placeholder="e.g. 8" oninput="updateSummary()"/>
-              </div>
-              <div class="inc-label" style="margin-top:.6rem;">Pack Size</div>
-              <div class="pack-row" id="burger-packs"></div>
-            </div>
-          </div>
-
-          <!-- TORTILLAS -->
-          <div class="item-row" id="row-tortillas">
-            <div class="item-row-header" onclick="toggleItem('tortillas')">
-              <div class="item-row-left">
-                <span>🫓</span>
-                <div><div class="item-row-name">Flour Tortillas</div><div class="item-row-price">$6 / dozen</div></div>
-              </div>
-              <div class="item-row-toggle" id="tog-tortillas">+</div>
-            </div>
-            <div class="item-builder" id="builder-tortillas">
-              <h4>🫓 Flour Tortillas</h4>
-              <div class="bqty">
-                <button class="qbtn" onclick="changePackQty('tortillas',-1)">−</button>
-                <span class="qdisplay" id="tortillas-qty-d">1</span>
-                <button class="qbtn" onclick="changePackQty('tortillas',1)">+</button>
-                <span class="qlabel">dozens @ $6 each (max 5)</span>
-                <button class="moar-btn" id="tortillas-moar" onclick="triggerBulk('tortillas')">✦ Need more?</button>
-              </div>
-              <div class="bulk-panel" id="bulk-tortillas">
-                <div class="bulk-title">Large Order — Subject to Confirmation</div>
-                <p>How many dozens total?</p>
-                <input type="number" id="bulk-tortillas-qty" min="6" max="50" placeholder="e.g. 10" oninput="updateSummary()"/>
-              </div>
-            </div>
-          </div>
-
-          <!-- BAGELS -->
-          <div class="item-row" id="row-bagels">
-            <div class="item-row-header" onclick="toggleItem('bagels')">
-              <div class="item-row-left">
-                <span>🥯</span>
-                <div><div class="item-row-name">Bagels</div><div class="item-row-price">$12 half dozen</div></div>
-              </div>
-              <div class="item-row-toggle" id="tog-bagels">+</div>
-            </div>
-            <div class="item-builder" id="builder-bagels">
-              <h4>🥯 Bagels</h4>
-              <div class="bqty">
-                <button class="qbtn" onclick="changePackQty('bagels',-1)">−</button>
-                <span class="qdisplay" id="bagels-qty-d">1</span>
-                <button class="qbtn" onclick="changePackQty('bagels',1)">+</button>
-                <span class="qlabel">orders (max 5)</span>
-                <button class="moar-btn" id="bagels-moar" onclick="triggerBulk('bagels')">✦ Need more?</button>
-              </div>
-              <div class="bulk-panel" id="bulk-bagels">
-                <div class="bulk-title">Large Order — Subject to Confirmation</div>
-                <p>How many bagels total?</p>
-                <input type="number" id="bulk-bagels-qty" min="7" max="100" placeholder="e.g. 12" oninput="updateSummary()"/>
-              </div>
-              <div class="inc-label" style="margin-top:.6rem;">Amount</div>
-              <div class="pack-row" id="bagels-packs"></div>
-            </div>
-          </div>
-
-          <!-- MUFFINS -->
-          <div class="item-row" id="row-muffins">
-            <div class="item-row-header" onclick="toggleItem('muffins')">
-              <div class="item-row-left">
-                <span>🧈</span>
-                <div><div class="item-row-name">English Muffins</div><div class="item-row-price">$8 half dozen</div></div>
-              </div>
-              <div class="item-row-toggle" id="tog-muffins">+</div>
-            </div>
-            <div class="item-builder" id="builder-muffins">
-              <h4>🧈 English Muffins</h4>
-              <div class="bqty">
-                <button class="qbtn" onclick="changePackQty('muffins',-1)">−</button>
-                <span class="qdisplay" id="muffins-qty-d">1</span>
-                <button class="qbtn" onclick="changePackQty('muffins',1)">+</button>
-                <span class="qlabel">orders (max 5)</span>
-                <button class="moar-btn" id="muffins-moar" onclick="triggerBulk('muffins')">✦ Need more?</button>
-              </div>
-              <div class="bulk-panel" id="bulk-muffins">
-                <div class="bulk-title">Large Order — Subject to Confirmation</div>
-                <p>How many total?</p>
-                <input type="number" id="bulk-muffins-qty" min="7" max="100" placeholder="e.g. 12" oninput="updateSummary()"/>
-              </div>
-              <div class="inc-label" style="margin-top:.6rem;">Amount</div>
-              <div class="pack-row" id="muffins-packs"></div>
-            </div>
-          </div>
-
-
-          <!-- DINNER ROLLS -->
-          <div class="item-row" id="row-drolls">
-            <div class="item-row-header" onclick="toggleItem('drolls')">
-              <div class="item-row-left">
-                <span>🥖</span>
-                <div><div class="item-row-name">Dinner Rolls</div><div class="item-row-price">Seeded $12 · Unseeded $10</div></div>
-              </div>
-              <div class="item-row-toggle" id="tog-drolls">+</div>
-            </div>
-            <div class="item-builder" id="builder-drolls">
-              <h4>🥖 Dinner Rolls</h4>
-              <div class="inc-label" style="margin-bottom:.5rem;">Seed Preference</div>
-              <div class="pill-group" style="margin-bottom:1rem;">
-                <label class="rpill">
-                  <input type="radio" name="drolls-seeds" value="seeds" checked onchange="S.drolls.seeds=this.value;updateSummary();">
-                  🌱 With Seeds
-                </label>
-                <label class="rpill">
-                  <input type="radio" name="drolls-seeds" value="noseeds" onchange="S.drolls.seeds=this.value;updateSummary();">
-                  🍞 No Seeds
-                </label>
-              </div>
-              <div class="bqty">
-                <button class="qbtn" onclick="changePackQty('drolls',-1)">−</button>
-                <span class="qdisplay" id="drolls-qty-d">1</span>
-                <button class="qbtn" onclick="changePackQty('drolls',1)">+</button>
-                <span class="qlabel">packs of 8 (max 5)</span>
-                <button class="moar-btn" id="drolls-moar" onclick="triggerBulk('drolls')">✦ Need more?</button>
-              </div>
-              <div class="bulk-panel" id="bulk-drolls">
-                <div class="bulk-title">Large Order — Subject to Confirmation</div>
-                <p>How many packs total? We'll confirm before finalizing.</p>
-                <input type="number" id="bulk-drolls-qty" min="6" max="50" placeholder="e.g. 8" oninput="updateSummary()"/>
-              </div>
-            </div>
-          </div>
-
-          <!-- CINNAMON ROLLS -->
-          <div class="item-row" id="row-crolls">
-            <div class="item-row-header" onclick="toggleItem('crolls')">
-              <div class="item-row-left">
-                <span>🥐</span>
-                <div><div class="item-row-name">Cinnamon Rolls</div><div class="item-row-price">$6 each · $20 / 4-pack</div></div>
-              </div>
-              <div class="item-row-toggle" id="tog-crolls">+</div>
-            </div>
-            <div class="item-builder" id="builder-crolls">
-              <h4>🥐 Cinnamon Rolls</h4>
-              <div class="inc-label" style="margin-bottom:.5rem;">Flavor</div>
-              <div class="pill-group" style="margin-bottom:1rem;">
-                <label class="rpill">
-                  <input type="radio" name="crolls-flavor" value="iced" checked onchange="S.crolls.flavor=this.value;updateSummary()">
-                  🥐 Iced Cinnamon Roll
-                </label>
-                <label class="rpill">
-                  <input type="radio" name="crolls-flavor" value="pumpkin" onchange="S.crolls.flavor=this.value;updateSummary()">
-                  🎃 Pumpkin Roll
-                </label>
-              </div>
-              <div class="bqty">
-                <button class="qbtn" onclick="changePackQty('crolls',-1)">−</button>
-                <span class="qdisplay" id="crolls-qty-d">1</span>
-                <button class="qbtn" onclick="changePackQty('crolls',1)">+</button>
-                <span class="qlabel">orders (max 5)</span>
-                <button class="moar-btn" id="crolls-moar" onclick="triggerBulk('crolls')">✦ Need more?</button>
-              </div>
-              <div class="bulk-panel" id="bulk-crolls">
-                <div class="bulk-title">Large Order — Subject to Confirmation</div>
-                <p>How many rolls total? We'll confirm before finalizing.</p>
-                <input type="number" id="bulk-crolls-qty" min="6" max="100" placeholder="e.g. 12" oninput="updateSummary()"/>
-              </div>
-              <div class="inc-label" style="margin-top:.6rem;">Amount per Order</div>
-              <div class="pack-row" id="crolls-packs"></div>
-            </div>
-          </div>
-
-          <!-- SANDWICH BREAD -->
-          <div class="item-row" id="row-sandwich">
-            <div class="item-row-header" onclick="toggleItem('sandwich')">
-              <div class="item-row-left">
-                <span>🍽️</span>
-                <div><div class="item-row-name">Soft Sandwich Bread</div><div class="item-row-price">$6 / loaf</div></div>
-              </div>
-              <div class="item-row-toggle" id="tog-sandwich">+</div>
-            </div>
-            <div class="item-builder" id="builder-sandwich">
-              <h4>🍽️ Soft Sandwich Bread</h4>
-              <p style="font-style:italic;font-size:.88rem;color:var(--muted);margin-bottom:.9rem;">8-inch sourdough discard sandwich loaf — $6 each.</p>
-              <div class="bqty">
-                <button class="qbtn" onclick="changePackQty('sandwich',-1)">−</button>
-                <span class="qdisplay" id="sandwich-qty-d">1</span>
-                <button class="qbtn" onclick="changePackQty('sandwich',1)">+</button>
-                <span class="qlabel">loaves (max 5)</span>
-                <button class="moar-btn" id="sandwich-moar" onclick="triggerBulk('sandwich')">✦ Need more?</button>
-              </div>
-              <div class="bulk-panel" id="bulk-sandwich">
-                <div class="bulk-title">Large Order — Subject to Confirmation</div>
-                <p>How many loaves total? We'll confirm before finalizing.</p>
-                <input type="number" id="bulk-sandwich-qty" min="6" max="50" placeholder="e.g. 10" oninput="updateSummary()"/>
-              </div>
-            </div>
-          </div>
-
-          <!-- SEASONAL -->
-          <div class="item-row" id="row-seasonal">
-            <div class="item-row-header" onclick="toggleItem('seasonal')">
-              <div class="item-row-left">
-                <span>🍊</span>
-                <div><div class="item-row-name">Cranberry Orange Loaf <span style="font-size:.7rem;color:var(--sage);font-family:'Cinzel',serif;letter-spacing:.08em;">SEASONAL</span></div><div class="item-row-price">$13</div></div>
-              </div>
-              <div class="item-row-toggle" id="tog-seasonal">+</div>
-            </div>
-            <div class="item-builder" id="builder-seasonal">
-              <h4>🍊 Cranberry Orange Loaf — Seasonal Special</h4>
-              <p style="font-style:italic;font-size:.88rem;color:var(--muted);margin-bottom:.9rem;">Wild sourdough studded with tart cranberries and bright orange zest. $13 per loaf — available while the season lasts.</p>
-              <div class="bqty">
-                <button class="qbtn" onclick="changeSeasonalQty(-1)">−</button>
-                <span class="qdisplay" id="seasonal-qty-d">1</span>
-                <button class="qbtn" onclick="changeSeasonalQty(1)">+</button>
-                <span class="qlabel">loaves (max 3)</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- FERAL -->
-          <div class="item-row" id="row-feral" style="border-left:3px solid var(--rose-lt);">
-            <div class="item-row-header" onclick="toggleItem('feral')">
-              <div class="item-row-left">
-                <span>🍆</span>
-                <div><div class="item-row-name">Feral Nunn Loaf</div><div class="item-row-price">$20</div></div>
-              </div>
-              <div class="item-row-toggle" id="tog-feral">+</div>
-            </div>
-            <div class="item-builder" id="builder-feral">
-              <h4>🍆 Feral Nunn — Custom Shaped Loaf</h4>
-              <p style="font-style:italic;font-size:.88rem;color:var(--muted);margin-bottom:.9rem;">You're committing to the bit. We respect it deeply. $20 each.</p>
-              <div class="inc-label" style="margin-bottom:.5rem;">Style</div>
-              <div class="pill-group" style="margin-bottom:1rem;">
-                <label class="rpill">
-                  <input type="radio" name="feral-style" value="seeds" checked onchange="S.feral.style=this.value">
-                  🌱 All Natural (With Seeds)
-                </label>
-                <label class="rpill">
-                  <input type="radio" name="feral-style" value="bare" onchange="S.feral.style=this.value">
-                  😏 Bare (No Seeds)
-                </label>
-              </div>
-              <div class="bqty">
-                <button class="qbtn" onclick="changePackQty('feral',-1)">−</button>
-                <span class="qdisplay" id="feral-qty-d">1</span>
-                <button class="qbtn" onclick="changePackQty('feral',1)">+</button>
-                <span class="qlabel">loaves (max 5)</span>
-              </div>
-            </div>
-          </div>
-
-        </div><!-- /item-list -->
+        <div class="item-list" id="item-list"></div>
+        <div class="limit-note" id="limit-note"></div>
 
         <!-- ALLERGY NOTICE -->
         <div class="fsec">Allergy Information</div>
@@ -1491,12 +1121,12 @@
           </label>
         </div>
 
-        <!-- CUSTOM NOTE (shown when bulk or seasonal triggered) -->
-        <div class="custom-note-wrap" id="custom-note-wrap">
-          <div class="fsec">A Note for Us</div>
+        <!-- CUSTOM NOTE -->
+        <div id="custom-note-wrap">
+          <div class="fsec" style="margin-top:2rem;">A Note for Us</div>
           <div class="form-row">
             <label>Special instructions, large order details, or custom requests</label>
-            <textarea id="f-note" placeholder="Tell us anything we need to know — special requests, the Feral Nunn details, large order specifics, etc."></textarea>
+            <textarea id="f-note" placeholder="Anything we should know — what it's for, special requests, the Feral Nunn details, etc."></textarea>
           </div>
         </div>
 
@@ -1548,13 +1178,18 @@
         <!-- PAYMENT -->
         <div class="fsec">Payment</div>
         <div class="delivery-prepay-notice" id="delivery-prepay-notice" style="display:none;">
-          🚗 <strong>Delivery requires pre-payment.</strong> Please pay via Venmo before your order is delivered.
+          🚗 <strong>Delivery requires pre-payment.</strong> Please pre-pay before your order is delivered.
         </div>
         <div class="pay-opts">
           <button class="paybtn" onclick="selectPay('venmo')" id="pay-venmo">
             <span class="picon">💙</span>
             <div class="pname">Venmo</div>
             <div class="psub">Pre-pay before pickup</div>
+          </button>
+          <button class="paybtn" onclick="selectPay('card')" id="pay-card" style="display:none;">
+            <span class="picon">💳</span>
+            <div class="pname">Card</div>
+            <div class="psub">Secure checkout by Square</div>
           </button>
           <button class="paybtn" onclick="selectPay('pickup')" id="pay-pickup">
             <span class="picon">🤝</span>
@@ -1571,6 +1206,10 @@
             <div class="venmo-handle">@wildnunnbakery</div>
             <div class="venmo-note">Scan to pay. Please include your name and order summary in the Venmo note. Save time and pre-pay before pickup — we'll have your order ready and waiting.</div>
           </div>
+        </div>
+
+        <div class="pickup-panel" id="card-panel">
+          When you submit, you'll go to Square's secure page to pay. <strong>Your order isn't placed until the payment goes through.</strong>
         </div>
 
         <div class="pickup-panel" id="pickup-panel">
@@ -1665,6 +1304,10 @@ const CUTOFF_HOUR = 22;                                           // ...at 10pm 
 const CUTOFF_LABEL = '10pm ET';
 const PICKUP_WINDOW_DAYS = 56;                                    // how far ahead the calendar lets people book
 const DAY_MS = 86400000;
+// Days with NO pickup or delivery (first and last day included). Add future breaks here.
+const BLACKOUTS = [{ from: '2027-01-07', to: '2027-01-19' }];
+function isoDay(d) { return d.toISOString().slice(0, 10); }
+function blackedOut(d) { const k = isoDay(d); return BLACKOUTS.some(function (b) { return k >= b.from && k <= b.to; }); }
 const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 const MONTHS3 = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
@@ -1692,7 +1335,7 @@ function todayET(now) { return new Date(Date.UTC(now.y, now.m - 1, now.d)); }
 function cutoffDate(date) { return new Date(date.getTime() - CUTOFF_LEAD_DAYS * DAY_MS); }
 function cutoffWall(date) { return cutoffDate(date).getTime() + CUTOFF_HOUR * 3600000; }
 function pickupAvailable(date, now) {
-  return PICKUP_DAYS.includes(date.getUTCDay()) && now.wall < cutoffWall(date);
+  return PICKUP_DAYS.includes(date.getUTCDay()) && !blackedOut(date) && now.wall < cutoffWall(date);
 }
 function listPickupDates(now) {
   const out = [];
@@ -1781,7 +1424,7 @@ function renderCal() {
       b.setAttribute('aria-label', formatDate(date));
       b.onclick = function () { setPickup(date); closeCal(); };
     } else if (isPickupDay && date >= today) {
-      b.title = date > maxDate ? 'Not open for ordering yet' : 'Orders for this day have closed';
+      b.title = blackedOut(date) ? 'Closed for vacation' : date > maxDate ? 'Not open for ordering yet' : 'Orders for this day have closed';
     }
     grid.appendChild(b);
   }
@@ -1822,6 +1465,19 @@ function shiftCal(delta) {
   renderCal();
 }
 
+function showVacationBanner() {
+  const now = nowET();
+  const today = isoDay(todayET(now));
+  const b = BLACKOUTS.find(function (x) { return today <= x.to; });
+  if (!b) return;
+  const lastOpen = new Date(Date.parse(b.from) - DAY_MS);   // the pickup day just before the break
+  const back = new Date(Date.parse(b.to) + DAY_MS);
+  const el = byId('vacation-banner');
+  el.textContent = `Vacation break: no pickups or deliveries after ${formatShort(lastOpen)} until ${formatShort(back)}`;
+  el.style.display = 'block';
+}
+showVacationBanner();
+
 buildCalStatic();
 (function () { const first = earliestPickup(nowET()); if (first) setPickup(first); })();
 document.addEventListener('click', function (e) {
@@ -1831,237 +1487,163 @@ document.addEventListener('click', function (e) {
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeCal(); });
 
 // ─────────────────────────────────────────
+// CATALOG  — prices live here (and in the Square worker; change both)
+// ─────────────────────────────────────────
+const MAX_ORDER_ITEMS = 20;   // most items in one online order (a loaf, pack, dozen or half dozen = 1)
+const LARGE_ORDER_AT  = 6;    // flags the order email as LARGE from this many items
+
+// ── Paste your Cloudflare Worker URL here to turn on card payments ──
+const SQUARE_CHECKOUT_URL = '';
+
+function slug(t){ return t.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''); }
+function v(id,name,price,label){ return {id:id,name:name,price:price,label:label||name}; }
+
+const SF=['Pumpkin','Cinnamon Brown Sugar','Cheddar','Everything Bagel'];
+const PF=['Maple Nut','Apple Cider','Cheddar Jalapeño','Roasted Garlic Mozzarella','Dark Chocolate Croissant Loaf','Strawberry','Cabernet (Wine, Rosemary & Cracked Pepper)','Honey Pistachio','PB&J'];
+const COOKIES=[['choc','Chocolate Chip'],['pb','Peanut Butter'],['wcmn','White Choc Macadamia Nut'],['dbchoc','Double Chocolate Chip'],['snick','Snickerdoodle'],['chocpb','Chocolate Peanut Butter'],['pumpsnick','Pumpkin Snickerdoodle'],['mm','M&M']];
+
+const CATALOG=[
+  {key:'loaf',icon:'🍞',name:'Sourdough Loaf',price:'from $10',groups:[
+    {title:'Classic',items:[v('loaf-classic','Classic Sourdough',10)]},
+    {title:'Simple Inclusions',items:SF.map(f=>v('loaf-s-'+slug(f),f,12,f+' Loaf'))},
+    {title:'Premium Inclusions',items:PF.map(f=>v('loaf-p-'+slug(f),f,14,f+' Loaf'))}]},
+  {key:'cookies',icon:'🍪',name:'Cookies',price:'$12 half dozen',groups:[
+    {title:'Half dozens',items:COOKIES.map(c=>v('cookie-'+c[0],c[1],12,c[1]+' Cookies (Half Dozen)'))}]},
+  {key:'hotdog',icon:'🌭',name:'Hotdog Buns',price:'4pk $6 · 6pk $8',groups:[
+    {items:[v('hotdog-4','4-Pack',6,'Hotdog Buns (4-Pack)'),v('hotdog-6','6-Pack',8,'Hotdog Buns (6-Pack)')]}]},
+  {key:'burger',icon:'🍔',name:'Hamburger Buns',price:'4pk $6 · 6pk $8',groups:[
+    {items:[v('burger-4','4-Pack',6,'Hamburger Buns (4-Pack)'),v('burger-6','6-Pack',8,'Hamburger Buns (6-Pack)')]}]},
+  {key:'tortillas',icon:'🫓',name:'Flour Tortillas',price:'$6 / dozen',groups:[
+    {items:[v('tortillas','Dozen',6,'Flour Tortillas (Dozen)')]}]},
+  {key:'bagels',icon:'🥯',name:'Bagels',price:'from $8 half dozen',groups:[
+    {title:'Half dozens',items:[
+      v('bagel-plain','Plain',8,'Plain Bagels (Half Dozen)'),
+      v('bagel-everything','Everything Bagel',10,'Everything Bagels (Half Dozen)'),
+      v('bagel-blueberry','Blueberry',10,'Blueberry Bagels (Half Dozen)')]}]},
+  {key:'muffins',icon:'🧈',name:'English Muffins',price:'$8 half dozen',groups:[
+    {items:[v('muffins','Half Dozen',8,'English Muffins (Half Dozen)')]}]},
+  {key:'drolls',icon:'🥖',name:'Dinner Rolls',price:'Seeded $12 · Unseeded $10',groups:[
+    {title:'Packs of 8',items:[v('drolls-seeds','With Seeds',12,'Dinner Rolls, Seeded (8-Pack)'),v('drolls-noseeds','No Seeds',10,'Dinner Rolls, No Seeds (8-Pack)')]}]},
+  {key:'crolls',icon:'🥐',name:'Cinnamon Rolls',price:'$6 each · $20 / 4-pack',groups:[
+    {title:'Iced Cinnamon Roll',items:[v('croll-iced-1','Single',6,'Iced Cinnamon Roll (Single)'),v('croll-iced-4','4-Pack',20,'Iced Cinnamon Rolls (4-Pack)')]},
+    {title:'Pumpkin Roll',items:[v('croll-pumpkin-1','Single',6,'Pumpkin Roll (Single)'),v('croll-pumpkin-4','4-Pack',20,'Pumpkin Rolls (4-Pack)')]}]},
+  {key:'sandwich',icon:'🍽️',name:'Soft Sandwich Bread',price:'$6 / loaf',groups:[
+    {items:[v('sandwich','8-inch loaf',6,'Soft Sandwich Bread')]}]},
+  {key:'seasonal',icon:'🍊',name:'Cranberry Orange Loaf',price:'$13 · Seasonal',max:3,groups:[
+    {title:'Max 3 while the season lasts',items:[v('seasonal','Cranberry Orange Loaf',13,'Cranberry Orange Loaf (Seasonal)')]}]},
+  {key:'feral',icon:'🍆',name:'Feral Nunn Loaf',price:'$20',groups:[
+    {title:"You're committing to the bit. We respect it.",items:[v('feral-seeds','All Natural (With Seeds)',20,'Feral Nunn Loaf, With Seeds'),v('feral-bare','Bare (No Seeds)',20,'Feral Nunn Loaf, Bare')]}]}
+];
+
+// ─────────────────────────────────────────
 // STATE
 // ─────────────────────────────────────────
 const S = {
-  loaf:     {on:false,qty:1,entries:[],bulk:false},
-  cookies:  {on:false,qty:1,size:'half',bulk:false,flavor:'choc'},
-  hotdog:   {on:false,qty:1,size:'4pk',bulk:false},
-  burger:   {on:false,qty:1,size:'4pk',bulk:false},
-  tortillas:{on:false,qty:1,bulk:false},
-  bagels:   {on:false,qty:1,size:'half',bulk:false},
-  muffins:  {on:false,qty:1,size:'half',bulk:false},
-  seasonal: {on:false,qty:1},
-  feral:    {on:false,qty:1,style:'seeds'},
-  drolls:   {on:false,qty:1,seeds:'seeds',bulk:false},
-  crolls:   {on:false,qty:1,size:'single',flavor:'iced',bulk:false},
-  sandwich: {on:false,qty:1,bulk:false},
+  qty:{},                 // variant id -> quantity
   pay:null,
-  delivery: {selected:false, confirmed:false, address:'', fee:0}
+  delivery:{selected:false, confirmed:false, address:'', fee:0}
 };
 
-const LP={plain:10,simple:12,premium:14};
-const SF=['Pumpkin','Cinnamon Brown Sugar','Cheddar','Everything Bagel'];
-const PF=['Maple Nut','Apple Cider','Cheddar Jalapeño','Roasted Garlic Mozzarella','Dark Chocolate Croissant Loaf','Strawberry','Cabernet (Wine, Rosemary & Cracked Pepper)','Honey Pistachio','PB&J'];
+function productItems(p){ return p.groups.reduce((a,g)=>a.concat(g.items),[]); }
+function productCount(p){ return productItems(p).reduce((n,i)=>n+(S.qty[i.id]||0),0); }
+function orderCount(){ return Object.values(S.qty).reduce((a,b)=>a+b,0); }
+
+function renderItems(){
+  document.getElementById('item-list').innerHTML=CATALOG.map(p=>`
+    <div class="item-row" id="row-${p.key}">
+      <div class="item-row-header" onclick="toggleItem('${p.key}')">
+        <div class="item-row-left"><span>${p.icon}</span>
+          <div><div class="item-row-name">${p.name}</div><div class="item-row-price">${p.price}</div></div>
+          <span class="item-count" id="count-${p.key}"></span>
+        </div>
+        <div class="item-row-toggle" id="tog-${p.key}">+</div>
+      </div>
+      <div class="item-builder" id="builder-${p.key}">
+        ${p.groups.map(g=>(g.title?`<div class="vgroup">${g.title}</div>`:'')+g.items.map(i=>`
+          <div class="vrow" id="vrow-${i.id}">
+            <div class="vname">${i.name}<span class="vprice">$${i.price}</span></div>
+            <div class="bqty">
+              <button type="button" class="qbtn" id="minus-${i.id}" aria-label="One fewer ${i.label}" onclick="changeQty('${p.key}','${i.id}',-1)">−</button>
+              <span class="qdisplay" id="q-${i.id}">0</span>
+              <button type="button" class="qbtn" id="plus-${i.id}" aria-label="One more ${i.label}" onclick="changeQty('${p.key}','${i.id}',1)">+</button>
+            </div>
+          </div>`).join('')).join('')}
+      </div>
+    </div>`).join('');
+}
 
 function toggleItem(k){
-  S[k].on=!S[k].on;
-  const row=document.getElementById('row-'+k);
-  const tog=document.getElementById('tog-'+k);
   const builder=document.getElementById('builder-'+k);
-  row.classList.toggle('active',S[k].on);
-  tog.textContent=S[k].on?'✕':'+';
-  builder.classList.toggle('open',S[k].on);
-  if(S[k].on){
-    // Scroll builder into view smoothly
-    setTimeout(()=>builder.scrollIntoView({behavior:'smooth',block:'nearest'}),50);
-    if(k==='loaf') renderLoafEntries();
-    if(k==='cookies') renderPacks('cookies',[{l:'Half Dozen — $12',v:'half',p:12}]);
-    if(k==='hotdog')  renderPacks('hotdog', [{l:'4-Pack',v:'4pk',p:6},{l:'6-Pack',v:'6pk',p:8}]);
-    if(k==='burger')  renderPacks('burger', [{l:'4-Pack',v:'4pk',p:6},{l:'6-Pack',v:'6pk',p:8}]);
-    if(k==='bagels')  renderPacks('bagels', [{l:'Half Dozen — $12',v:'half',p:12}]);
-    if(k==='muffins') renderPacks('muffins',[{l:'Half Dozen — $8', v:'half',p:8}]);
-    if(k==='seasonal') showCustomNote();
-    if(k==='crolls') renderPacks('crolls',[{l:'Single — $6',v:'single',p:6},{l:'4-Pack — $20',v:'4pk',p:20}]);
-    if(k==='drolls') {};
-    if(k==='sandwich') {};
-  }
-  updateSummary();
+  const open=builder.classList.toggle('open');
+  document.getElementById('row-'+k).classList.toggle('active',open);
+  document.getElementById('tog-'+k).textContent=open?'−':'+';
+  if(open) setTimeout(()=>builder.scrollIntoView({behavior:'smooth',block:'nearest'}),50);
 }
 
-function triggerBulk(k){
-  S[k].bulk=!S[k].bulk;
-  document.getElementById('bulk-'+k).classList.toggle('open',S[k].bulk);
-  document.getElementById(k+'-moar').classList.toggle('on',S[k].bulk);
-  if(S[k].bulk) showCustomNote();
-  updateSummary();
+function changeQty(key,id,d){
+  const p=CATALOG.find(x=>x.key===key);
+  if(d>0 && orderCount()>=MAX_ORDER_ITEMS) return;
+  if(d>0 && p.max && productCount(p)>=p.max) return;
+  S.qty[id]=Math.max(0,(S.qty[id]||0)+d);
+  if(!S.qty[id]) delete S.qty[id];
+  refreshQty(); updateSummary();
 }
 
-function showCustomNote(){
-  document.getElementById('custom-note-wrap').classList.add('vis');
-}
-
-function changeLoafQty(d){
-  S.loaf.qty=Math.min(5,Math.max(1,S.loaf.qty+d));
-  document.getElementById('loaf-qty-d').textContent=S.loaf.qty;
-  renderLoafEntries(); updateSummary();
-}
-
-function renderLoafEntries(){
-  const c=document.getElementById('loaf-entries');
-  while(S.loaf.entries.length<S.loaf.qty) S.loaf.entries.push({type:'plain',flavor:null});
-  S.loaf.entries.length=S.loaf.qty;
-  c.innerHTML='';
-  for(let i=0;i<S.loaf.qty;i++){
-    const e=S.loaf.entries[i];
-    const d=document.createElement('div');
-    d.className='loaf-entry';
-    d.innerHTML=`<div class="le-label">Loaf ${i+1}</div>
-      <div class="inc-label">Type</div>
-      <div class="pill-group">
-        ${['plain','simple','premium'].map(t=>`<label class="rpill"><input type="radio" name="lt${i}" value="${t}" ${e.type===t?'checked':''} onchange="setLoafType(${i},'${t}')">
-          ${t==='plain'?'Classic — $10':t==='simple'?'Simple Inclusion — $12':'Premium Inclusion — $14'}</label>`).join('')}
-      </div>
-      ${e.type==='simple'?`<div class="inc-label">Flavour</div><div class="pill-group">${SF.map(f=>`<label class="rpill"><input type="radio" name="lf${i}" value="${f}" ${e.flavor===f?'checked':''} onchange="setLoafFlavor(${i},'${f}')">${f}</label>`).join('')}</div>`:''}
-      ${e.type==='premium'?`<div class="inc-label">Flavour</div><div class="pill-group">${PF.map(f=>`<label class="rpill"><input type="radio" name="lf${i}" value="${f}" ${e.flavor===f?'checked':''} onchange="setLoafFlavor(${i},'${f}')">${f}</label>`).join('')}</div>`:''}`;
-    c.appendChild(d);
-  }
-}
-
-function setLoafType(i,t){S.loaf.entries[i]={type:t,flavor:null};renderLoafEntries();updateSummary();}
-function setLoafFlavor(i,f){S.loaf.entries[i].flavor=f;updateSummary();}
-
-function changeSeasonalQty(d){
-  S.seasonal.qty = Math.max(1, Math.min(3, (S.seasonal.qty||1) + d));
-  document.getElementById('seasonal-qty-d').textContent = S.seasonal.qty;
-  updateSummary();
-}
-function changePackQty(k,d){
-  S[k].qty=Math.min(5,Math.max(1,S[k].qty+d));
-  document.getElementById(k+'-qty-d').textContent=S[k].qty;
-  updateSummary();
-}
-
-function renderPacks(k,opts){
-  const c=document.getElementById(k+'-packs');if(!c)return;
-  c.innerHTML='';
-  opts.forEach(o=>{
-    const b=document.createElement('button');
-    b.className='pbtn'+(S[k].size===o.v?' sel':'');
-    b.textContent=o.l;
-    b.onclick=()=>{S[k].size=o.v;renderPacks(k,opts);updateSummary();};
-    c.appendChild(b);
+function refreshQty(){
+  const total=orderCount();
+  CATALOG.forEach(p=>{
+    const n=productCount(p);
+    document.getElementById('count-'+p.key).textContent=n||'';
+    productItems(p).forEach(i=>{
+      const q=S.qty[i.id]||0;
+      document.getElementById('q-'+i.id).textContent=q;
+      document.getElementById('vrow-'+i.id).classList.toggle('has',q>0);
+      document.getElementById('minus-'+i.id).disabled=q===0;
+      document.getElementById('plus-'+i.id).disabled=total>=MAX_ORDER_ITEMS||!!(p.max&&n>=p.max);
+    });
   });
+  const note=document.getElementById('limit-note');
+  note.classList.toggle('vis',total>=LARGE_ORDER_AT);
+  note.innerHTML=total>=MAX_ORDER_ITEMS
+    ?`You've reached the ${MAX_ORDER_ITEMS}-item online limit. Need more? Email <a href="mailto:wildnunnbakery@gmail.com">wildnunnbakery@gmail.com</a> and we'll plan it with you.`
+    :`Big order — love it. We may reach out to confirm timing.`;
 }
 
 function calcOrder(){
-  const lines=[];let total=0;let hasBulk=false;
-
-  if(S.loaf.on){
-    if(S.loaf.bulk){
-      const bq=parseInt(document.getElementById('bulk-loaf-qty').value)||0;
-      if(bq>5){lines.push({label:`Sourdough Loaves ×${bq} (LARGE — subject to confirmation)`,price:0,bulk:true});hasBulk=true;}
-    } else {
-      S.loaf.entries.forEach((e,i)=>{
-        const p=LP[e.type]||10;
-        const lbl=e.type==='plain'?'Classic Sourdough':e.type==='simple'?`Simple Inclusion${e.flavor?' ('+e.flavor+')':''}`:`Premium Inclusion${e.flavor?' ('+e.flavor+')':''}`;
-        lines.push({label:`Loaf ${i+1}: ${lbl}`,price:p});total+=p;
-      });
-    }
-  }
-
-  const cookieP={'single':3,'half':12};
-  if(S.cookies.on){
-    if(S.cookies.bulk){
-      const bq=parseInt(document.getElementById('bulk-cookies-qty').value)||0;
-      if(bq>0){lines.push({label:`Cookies ×${bq} (LARGE — subject to confirmation)`,price:0,bulk:true});hasBulk=true;}
-    } else {
-      const p=cookieP[S.cookies.size]||12;const sz=S.cookies.size==='single'?'Single':'Half Dozen';const flv={pb:'Peanut Butter',wcmn:'White Choc Macadamia Nut',dbchoc:'Double Chocolate Chip',snick:'Snickerdoodle',chocpb:'Chocolate Peanut Butter',pumpsnick:'Pumpkin Snickerdoodle',mm:'M&M'}[S.cookies.flavor]||'Chocolate Chip';
-      lines.push({label:`${flv} Cookies (${sz}) ×${S.cookies.qty}`,price:p*S.cookies.qty});total+=p*S.cookies.qty;
-    }
-  }
-
-  [{k:'hotdog',l:'Hotdog Buns',pr:{'4pk':6,'6pk':8}},{k:'burger',l:'Hamburger Buns',pr:{'4pk':6,'6pk':8}}].forEach(({k,l,pr})=>{
-    if(S[k].on){
-      if(S[k].bulk){
-        const bq=parseInt(document.getElementById('bulk-'+k+'-qty').value)||0;
-        if(bq>0){lines.push({label:`${l} ×${bq} packs (LARGE — subject to confirmation)`,price:0,bulk:true});hasBulk=true;}
-      } else {
-        const p=pr[S[k].size]||6;const sz=S[k].size==='4pk'?'4-Pack':'6-Pack';
-        lines.push({label:`${l} (${sz}) ×${S[k].qty}`,price:p*S[k].qty});total+=p*S[k].qty;
-      }
-    }
-  });
-
-  if(S.tortillas.on){
-    if(S.tortillas.bulk){
-      const bq=parseInt(document.getElementById('bulk-tortillas-qty').value)||0;
-      if(bq>0){lines.push({label:`Flour Tortillas ×${bq} dozen (LARGE — subject to confirmation)`,price:0,bulk:true});hasBulk=true;}
-    } else {lines.push({label:`Flour Tortillas ×${S.tortillas.qty} dozen`,price:6*S.tortillas.qty});total+=6*S.tortillas.qty;}
-  }
-
-  const p2={'single':{bagels:3,muffins:2},'half':{bagels:12,muffins:8}};
-  ['bagels','muffins'].forEach(k=>{
-    const lbl=k==='bagels'?'Bagels':'English Muffins';
-    if(S[k].on){
-      if(S[k].bulk){
-        const bq=parseInt(document.getElementById('bulk-'+k+'-qty').value)||0;
-        if(bq>0){lines.push({label:`${lbl} ×${bq} (LARGE — subject to confirmation)`,price:0,bulk:true});hasBulk=true;}
-      } else {
-        const p=p2[S[k].size][k];const sz=S[k].size==='single'?'Single':'Half Dozen';
-        lines.push({label:`${lbl} (${sz}) ×${S[k].qty}`,price:p*S[k].qty});total+=p*S[k].qty;
-      }
-    }
-  });
-
-  if(S.drolls.on){
-    if(S.drolls.bulk){
-      const bq=parseInt(document.getElementById('bulk-drolls-qty').value)||0;
-      if(bq>0){lines.push({label:`Dinner Rolls ×${bq} packs (LARGE — subject to confirmation)`,price:0,bulk:true});hasBulk=true;}
-    } else {
-      const seedLabel=S.drolls.seeds==='seeds'?'With Seeds':'No Seeds';const drollPrice=S.drolls.seeds==='seeds'?12:10;
-      lines.push({label:`Dinner Rolls (${seedLabel}) ×${S.drolls.qty} packs of 8`,price:drollPrice*S.drolls.qty});total+=drollPrice*S.drolls.qty;
-    }
-  }
-  if(S.crolls.on){
-    if(S.crolls.bulk){
-      const bq=parseInt(document.getElementById('bulk-crolls-qty').value)||0;
-      if(bq>0){lines.push({label:`Cinnamon Rolls ×${bq} (LARGE — subject to confirmation)`,price:0,bulk:true});hasBulk=true;}
-    } else {
-      const crP={'single':6,'4pk':20};
-      const p=crP[S.crolls.size]||6;const sz=S.crolls.size==='4pk'?'4-Pack':'Single';
-      const flv=S.crolls.flavor==='pumpkin'?'Pumpkin Roll':'Iced Cinnamon Roll';
-      lines.push({label:`${flv} (${sz}) ×${S.crolls.qty}`,price:p*S.crolls.qty});total+=p*S.crolls.qty;
-    }
-  }
-  if(S.feral.on){const feralStyle=S.feral.style==='bare'?'Bare (No Seeds)':'All Natural (With Seeds)';lines.push({label:`Feral Nunn Loaf ×${S.feral.qty} — ${feralStyle}`,price:20*S.feral.qty});total+=20*S.feral.qty;}
-  if(S.sandwich.on){
-    if(S.sandwich.bulk){
-      const bq=parseInt(document.getElementById('bulk-sandwich-qty').value)||0;
-      if(bq>0){lines.push({label:`Soft Sandwich Bread ×${bq} loaves (LARGE — subject to confirmation)`,price:0,bulk:true});hasBulk=true;}
-    } else {lines.push({label:`Soft Sandwich Bread ×${S.sandwich.qty} loaves`,price:6*S.sandwich.qty});total+=6*S.sandwich.qty;}
-  }
-  if(S.seasonal.on){lines.push({label:`Cranberry Orange Loaf (Seasonal) ×${S.seasonal.qty}`,price:13*S.seasonal.qty});total+=13*S.seasonal.qty;}
-
-  return{lines,total,hasBulk};
+  const lines=[];let total=0;
+  CATALOG.forEach(p=>productItems(p).forEach(i=>{
+    const q=S.qty[i.id]||0;
+    if(!q) return;
+    lines.push({id:i.id,qty:q,label:`${q} × ${i.label}`,price:i.price*q});
+    total+=i.price*q;
+  }));
+  return{lines,total,count:orderCount()};
 }
 
 function updateSummary(){
-  const{lines,total,hasBulk}=calcOrder();
+  updateDeliveryUI();     // may remove delivery if the total dropped, so run it first
+  const{lines,total}=calcOrder();
   const el=document.getElementById('order-summary');
-  if(!lines.length){el.classList.remove('vis');updateDeliveryUI();return;}
+  if(!lines.length){el.classList.remove('vis');return;}
   el.classList.add('vis');
-
-  // Add delivery fee line if confirmed
-  let displayLines = [...lines];
-  let displayTotal = total;
-  if(S.delivery.confirmed && S.delivery.fee > 0){
-    displayLines.push({label:'🚗 Local Delivery', price: S.delivery.fee});
-    displayTotal += S.delivery.fee;
-  }
-
-  document.getElementById('summary-lines').innerHTML=displayLines.map(l=>
-    `<div class="sline${l.bulk?' bulk':''}"><span>${l.label}</span><span>${l.price?'$'+l.price:l.bulk?'⚑ TBC':'TBD'}</span></div>`
-  ).join('');
-  document.getElementById('summary-total').textContent=hasBulk?'$'+displayTotal+' + TBC items':'$'+displayTotal;
-  updateDeliveryUI();
+  const fee=S.delivery.confirmed?S.delivery.fee:0;
+  const shown=fee?lines.concat([{label:'🚗 Local Delivery',price:fee}]):lines;
+  document.getElementById('summary-lines').innerHTML=shown.map(l=>
+    `<div class="sline"><span>${l.label}</span><span>$${l.price}</span></div>`).join('');
+  document.getElementById('summary-total').textContent='$'+(total+fee);
 }
+
+renderItems();
+refreshQty();
+if(SQUARE_CHECKOUT_URL) document.getElementById('pay-card').style.display='';
 
 function selectPay(t){
   // Block pickup selection if delivery is confirmed
   if(t === 'pickup' && S.delivery.confirmed) return;
   S.pay=t;
   document.getElementById('pay-venmo').classList.toggle('sel',t==='venmo');
+  document.getElementById('pay-card').classList.toggle('sel',t==='card');
+  document.getElementById('card-panel').classList.toggle('vis',t==='card');
   document.getElementById('pay-pickup').classList.toggle('sel',t==='pickup');
   document.getElementById('venmo-panel').classList.toggle('vis',t==='venmo');
   document.getElementById('pickup-panel').classList.toggle('vis',t==='pickup');
@@ -2363,13 +1945,24 @@ function getAllergies(){
   return a;
 }
 
+function pickupNoonISO(){ return isoDay(pickupSel); }   // YYYY-MM-DD; the worker adds the noon time
+
+async function createSquareLink(order){
+  const res=await fetch(SQUARE_CHECKOUT_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(order)});
+  const data=await res.json();
+  if(!res.ok||!data.url) throw new Error(data.error||'Square checkout failed');
+  return data;
+}
+
 async function submitOrder(){
   const name=document.getElementById('f-name').value.trim();
   if(!name){alert('Please enter your name before submitting.');return;}
   const phone=document.getElementById('f-phone').value.trim();
-  if(!phone){alert('Please enter a phone number so we can reach you.');return;}
-  const{lines,total,hasBulk}=calcOrder();
+  if(phone.replace(/\D/g,'').length<10){alert('Please enter a 10-digit phone number so we can reach you.');return;}
+  const{lines,total,count}=calcOrder();
   if(!lines.length){alert('Please select at least one item.');return;}
+  if(!S.pay){alert('Please choose how you want to pay.');return;}
+  if(S.delivery.selected&&!S.delivery.confirmed){alert('Check your address and tap "Add Delivery", or choose "No" for delivery.');return;}
 
   // Re-check the chosen day in case the page sat open past a cutoff
   if(!pickupSel||!pickupAvailable(pickupSel,nowET())){
@@ -2379,81 +1972,89 @@ async function submitOrder(){
     return;
   }
 
-  const email=document.getElementById('f-email').value;
-  const note=document.getElementById('f-note')?document.getElementById('f-note').value:'';
+  const email=document.getElementById('f-email').value.trim();
+  const note=document.getElementById('f-note').value.trim();
   const allergies=getAllergies();
+  const delivery=S.delivery.confirmed;
+  const fee=delivery?S.delivery.fee:0;
+  const large=count>=LARGE_ORDER_AT;
+  const totalText=`$${total+fee}`;
+  const payName={venmo:'Venmo (pre-pay)',pickup:'Pay at Pickup',card:'Card via Square — NOT PAID until it shows in Square'}[S.pay];
 
-  let orderText=lines.map(l=>`${l.label}: ${l.price?'$'+l.price:l.bulk?'LARGE ORDER (TBC)':'TBD'}`).join('\n');
-  if(hasBulk) orderText+='\n\n⚑ LARGE ORDER — requires confirmation before finalizing.';
-  if(S.delivery.confirmed) orderText+=`\n🚗 Local Delivery: $${S.delivery.fee}`;
-  const deliveryTotal = S.delivery.confirmed ? S.delivery.fee : 0;
-  const totalText=hasBulk?`$${total+deliveryTotal} + large order items (TBC)`:`$${total+deliveryTotal}`;
+  let orderText=lines.map(l=>`${l.label}: $${l.price}`).join('\n');
+  if(delivery) orderText+=`\n🚗 Local Delivery: $${fee}`;
 
   const payload={
-    _subject:`New Pre-Order: ${name} — ${pickupShortStr} — ${totalText}`,
+    _subject:`${large?'⚑ LARGE ':''}${S.pay==='card'?'[CARD – check Square] ':''}Pre-Order: ${name} — ${pickupShortStr} — ${totalText}`,
     _replyto: email || 'wildnunnbakery@gmail.com',
     'Customer Name':name,
-    'Phone':phone||'Not provided',
+    'Phone':phone,
     'Email':email||'Not provided',
     'Pickup or Delivery Date':pickupDateStr+' · '+hoursText(pickupSel,' to '),
     'Order':orderText,
+    'Item Count':count,
     'Estimated Total':totalText,
-    'Payment Method':S.pay==='venmo'?'Venmo (pre-pay)':S.pay==='pickup'?'Pay at Pickup':'Not selected',
-    'Delivery':S.delivery.confirmed?`YES — $${S.delivery.fee} flat rate — ${S.delivery.address}`:'No (pickup)',
+    'Payment Method':payName,
+    'Delivery':delivery?`YES — $${fee} flat rate — ${S.delivery.address}`:'No (pickup)',
     'Allergy Flags':allergies.length?allergies.join(', '):'None declared',
-    'Large Order':hasBulk?'YES — requires confirmation':'No',
-    'Dinner Rolls Seeds':S.drolls.on?(S.drolls.seeds==='seeds'?'With Seeds':'No Seeds'):'N/A',
+    'Large Order':large?'YES':'No',
     'Additional Notes':note||'None',
   };
 
   const btn=document.getElementById('submit-btn');
   const status=document.getElementById('form-status');
-
   btn.disabled=true;
   btn.innerHTML='<span class="spinner"></span> Sending...';
   status.style.display='none';
 
   try{
+    let square=null;
+    if(S.pay==='card'){
+      square=await createSquareLink({
+        name, phone, pickupDate:pickupNoonISO(),
+        items:lines.map(l=>({id:l.id,qty:l.qty})),
+        delivery, address:delivery?S.delivery.address:'',
+        allergies:allergies.join(', '), note
+      });
+      payload['Square Order ID']=square.orderId;
+    }
+
     const res=await fetch(`https://formspree.io/f/${FORMSPREE_ID}`,{
       method:'POST',
       headers:{'Content-Type':'application/json','Accept':'application/json'},
       body:JSON.stringify(payload)
     });
-    const data=await res.json();
-    if(res.ok){
-      btn.innerHTML='✦ Order Sent!';
-      btn.style.background='var(--sage)';btn.style.borderColor='var(--sage)';
-      status.style.display='block';status.className='ok';
-      const deliveryTotal = S.delivery.confirmed ? S.delivery.fee : 0;
-      const grandTotal = calcOrder().total + deliveryTotal;
-      status.innerHTML=`
-        ✦ Your order for ${S.delivery.confirmed ? 'delivery' : 'pickup'} on <strong>${pickupDateStr}</strong> has been sent to Sarah!
-        <br><br>
-        <strong>Order Total: $${grandTotal}</strong>
-        <br><br>
-        Please pay via Venmo to complete your order:
-        <br><br>
-        <a href="https://venmo.com/wildnunnbakery" target="_blank" rel="noopener" style="
-          display:inline-block; margin:0 .5rem .5rem 0;
-          background:#008CFF; color:#fff;
-          font-family:'Cinzel',serif; font-size:.65rem; font-weight:600;
-          letter-spacing:.12em; text-transform:uppercase;
-          padding:.75rem 1.4rem; text-decoration:none;
-          border:1px solid #0070cc; transition:background .2s;
-        ">💙 Pay with Venmo @wildnunnbakery →</a>
-        <br><br>
-        <span style="font-size:.82rem;color:var(--muted);">Please include your name and order total in the Venmo note. Sarah will confirm your order once payment is received.</span>
-      `;
-      status.scrollIntoView({behavior:'smooth',block:'center'});
-    } else {
-      console.error('Formspree error:', res.status, JSON.stringify(data));
-      throw new Error(data.error||JSON.stringify(data)||'Submission failed');
+    if(!res.ok) throw new Error('Formspree '+res.status);
+
+    if(square){
+      btn.innerHTML='Opening Square…';
+      window.location.href=square.url;
+      return;
     }
+
+    btn.innerHTML='✦ Order Sent!';
+    status.style.display='block';status.className='ok';
+    const payText=S.pay==='venmo'
+      ?`Please pay via Venmo to complete your order:<br><br>
+        <a href="https://venmo.com/wildnunnbakery" target="_blank" rel="noopener" style="display:inline-block;background:#008CFF;color:#fff;font-family:'Cinzel',serif;font-size:.65rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;padding:.75rem 1.4rem;text-decoration:none;">💙 Pay with Venmo @wildnunnbakery →</a>
+        <br><br><span style="font-size:.82rem;color:var(--muted);">Include your name and order total in the Venmo note. Sarah will confirm your order once payment is received.</span>`
+      :`Please bring cash to pickup.`;
+    status.innerHTML=`✦ Your order for ${delivery?'delivery':'pickup'} on <strong>${pickupDateStr}</strong> has been sent to Sarah!<br><br><strong>Order Total: ${totalText}</strong><br><br>${payText}`;
+    status.scrollIntoView({behavior:'smooth',block:'center'});
   } catch(err){
+    console.error(err);
     btn.disabled=false;btn.innerHTML='Submit Pre-Order';
     status.style.display='block';status.className='err';
-    status.innerHTML='Something went wrong. Please email us at <a href="mailto:wildnunnbakery@gmail.com" style="color:var(--rose)">wildnunnbakery@gmail.com</a>';
+    status.innerHTML='Something went wrong. Please try again, or email us at <a href="mailto:wildnunnbakery@gmail.com" style="color:var(--rose)">wildnunnbakery@gmail.com</a>';
   }
+}
+
+// Customer coming back from Square checkout
+if(new URLSearchParams(location.search).get('checkout')==='done'){
+  const st=document.getElementById('form-status');
+  st.style.display='block';st.className='ok';
+  st.textContent="✦ Thank you! Square will show your receipt, and Sarah will see your paid order.";
+  setTimeout(()=>st.scrollIntoView({block:'center'}),300);
 }
 
 // ─────────────────────────────────────────

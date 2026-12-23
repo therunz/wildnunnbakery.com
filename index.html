@@ -1189,7 +1189,7 @@
           <button class="paybtn" onclick="selectPay('card')" id="pay-card" style="display:none;">
             <span class="picon">💳</span>
             <div class="pname">Card</div>
-            <div class="psub">Secure checkout by Square</div>
+            <div class="psub">Pay now, securely by Square</div>
           </button>
           <button class="paybtn" onclick="selectPay('pickup')" id="pay-pickup">
             <span class="picon">🤝</span>
@@ -1209,7 +1209,8 @@
         </div>
 
         <div class="pickup-panel" id="card-panel">
-          When you submit, you'll go to Square's secure page to pay. <strong>Your order isn't placed until the payment goes through.</strong>
+          <div id="card-container"></div>
+          Your card is charged when you press the button below, and your order is sent only if the payment goes through.
         </div>
 
         <div class="pickup-panel" id="pickup-panel">
@@ -1492,8 +1493,11 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Escape') clos
 const MAX_ORDER_ITEMS = 20;   // most items in one online order (a loaf, pack, dozen or half dozen = 1)
 const LARGE_ORDER_AT  = 6;    // flags the order email as LARGE from this many items
 
-// ── Paste your Cloudflare Worker URL here to turn on card payments ──
-const SQUARE_CHECKOUT_URL = '';
+// ── Fill in all three to turn on card payments (none of these are secret) ──
+const SQUARE_WORKER_URL  = '';   // https://bakery-checkout.YOURNAME.workers.dev
+const SQUARE_APP_ID      = '';   // starts "sandbox-sq0idb-" (testing) or "sq0idp-" (live)
+const SQUARE_LOCATION_ID = '';
+// NEVER put the access token in this file. It lives only in Cloudflare.
 
 function slug(t){ return t.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''); }
 function v(id,name,price,label){ return {id:id,name:name,price:price,label:label||name}; }
@@ -1624,6 +1628,7 @@ function updateSummary(){
   updateDeliveryUI();     // may remove delivery if the total dropped, so run it first
   const{lines,total}=calcOrder();
   const el=document.getElementById('order-summary');
+  updateSubmitLabel();
   if(!lines.length){el.classList.remove('vis');return;}
   el.classList.add('vis');
   const fee=S.delivery.confirmed?S.delivery.fee:0;
@@ -1635,7 +1640,6 @@ function updateSummary(){
 
 renderItems();
 refreshQty();
-if(SQUARE_CHECKOUT_URL) document.getElementById('pay-card').style.display='';
 
 function selectPay(t){
   // Block pickup selection if delivery is confirmed
@@ -1644,6 +1648,8 @@ function selectPay(t){
   document.getElementById('pay-venmo').classList.toggle('sel',t==='venmo');
   document.getElementById('pay-card').classList.toggle('sel',t==='card');
   document.getElementById('card-panel').classList.toggle('vis',t==='card');
+  if(t==='card') loadCardForm();
+  updateSubmitLabel();
   document.getElementById('pay-pickup').classList.toggle('sel',t==='pickup');
   document.getElementById('venmo-panel').classList.toggle('vis',t==='venmo');
   document.getElementById('pickup-panel').classList.toggle('vis',t==='pickup');
@@ -1945,13 +1951,66 @@ function getAllergies(){
   return a;
 }
 
-function pickupNoonISO(){ return isoDay(pickupSel); }   // YYYY-MM-DD; the worker adds the noon time
+// ── Square card form (the card details go straight to Square, never to this site) ──
+let squareCard=null, cardLoading=false, orderSent=false;
+let attemptId=null;   // one per payment attempt, so a repeat can never charge twice
 
-async function createSquareLink(order){
-  const res=await fetch(SQUARE_CHECKOUT_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(order)});
-  const data=await res.json();
-  if(!res.ok||!data.url) throw new Error(data.error||'Square checkout failed');
-  return data;
+function cardEnabled(){ return !!(SQUARE_WORKER_URL && SQUARE_APP_ID && SQUARE_LOCATION_ID); }
+
+function updateSubmitLabel(){
+  const btn=document.getElementById('submit-btn');
+  if(!btn||orderSent||btn.disabled) return;
+  const total=calcOrder().total+(S.delivery.confirmed?S.delivery.fee:0);
+  btn.textContent=(S.pay==='card'&&total)?`Pay $${total} & Submit Order`:'Submit Pre-Order';
+}
+
+function loadScript(src){
+  return new Promise((ok,fail)=>{const el=document.createElement('script');el.src=src;el.onload=ok;el.onerror=()=>{el.remove();fail();};document.head.appendChild(el);});
+}
+
+async function loadCardForm(){
+  if(squareCard||cardLoading) return;
+  cardLoading=true;
+  const box=document.getElementById('card-container');
+  box.textContent='Loading secure card form…';
+  try{
+    const host=SQUARE_APP_ID.startsWith('sandbox-')?'https://sandbox.web.squarecdn.com':'https://web.squarecdn.com';
+    if(!window.Square) await loadScript(host+'/v1/square.js');
+    const card=await window.Square.payments(SQUARE_APP_ID,SQUARE_LOCATION_ID).card();
+    box.textContent='';
+    await card.attach('#card-container');
+    squareCard=card;
+  }catch(e){
+    console.error(e);
+    box.textContent="The card form didn't load. Tap Card again, or choose another way to pay.";
+  }
+  cardLoading=false;
+}
+
+if(cardEnabled()) document.getElementById('pay-card').style.display='';
+
+// Returns {paid:true,...} or {paid:false, message, unsure}
+async function chargeCard(order,total,name,email){
+  if(!squareCard) return {paid:false,message:'The card form is still loading. Please try again in a moment.'};
+  const token=await squareCard.tokenize({
+    amount:total.toFixed(2), currencyCode:'USD', intent:'CHARGE',
+    customerInitiated:true, sellerKeyedIn:false,
+    billingContact:{givenName:name, email:email||undefined, phone:order.phone, countryCode:'US'}
+  });
+  if(token.status!=='OK') return {paid:false,message:'Please check your card details and try again.'};
+  attemptId=attemptId||crypto.randomUUID();
+  try{
+    const res=await fetch(SQUARE_WORKER_URL,{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(Object.assign({sourceId:token.token,attemptId:attemptId,expectedTotal:total,email:email},order))});
+    const data=await res.json();
+    if(res.ok&&data.paid) return data;
+    if(data.unsure) return {paid:false,unsure:true};
+    attemptId=null;    // definitely not charged, safe to start over
+    return {paid:false,message:data.error||'The payment did not go through. You have not been charged.'};
+  }catch(e){
+    console.error(e);
+    return {paid:false,unsure:true};
+  }
 }
 
 async function submitOrder(){
@@ -1979,13 +2038,13 @@ async function submitOrder(){
   const fee=delivery?S.delivery.fee:0;
   const large=count>=LARGE_ORDER_AT;
   const totalText=`$${total+fee}`;
-  const payName={venmo:'Venmo (pre-pay)',pickup:'Pay at Pickup',card:'Card via Square — NOT PAID until it shows in Square'}[S.pay];
+  const payName={venmo:'Venmo (pre-pay)',pickup:'Pay at Pickup',card:'Card — PAID through Square'}[S.pay];
 
   let orderText=lines.map(l=>`${l.label}: $${l.price}`).join('\n');
   if(delivery) orderText+=`\n🚗 Local Delivery: $${fee}`;
 
   const payload={
-    _subject:`${large?'⚑ LARGE ':''}${S.pay==='card'?'[CARD – check Square] ':''}Pre-Order: ${name} — ${pickupShortStr} — ${totalText}`,
+    _subject:`${large?'⚑ LARGE ':''}${S.pay==='card'?'[PAID] ':''}Pre-Order: ${name} — ${pickupShortStr} — ${totalText}`,
     _replyto: email || 'wildnunnbakery@gmail.com',
     'Customer Name':name,
     'Phone':phone,
@@ -2007,54 +2066,61 @@ async function submitOrder(){
   btn.innerHTML='<span class="spinner"></span> Sending...';
   status.style.display='none';
 
+  const fail=msg=>{
+    btn.disabled=false; updateSubmitLabel();
+    status.style.display='block';status.className='err';
+    status.innerHTML=msg;
+  };
+  const mail='<a href="mailto:wildnunnbakery@gmail.com" style="color:var(--rose)">wildnunnbakery@gmail.com</a>';
+  let paid=null;
   try{
-    let square=null;
     if(S.pay==='card'){
-      square=await createSquareLink({
-        name, phone, pickupDate:pickupNoonISO(),
+      btn.innerHTML='<span class="spinner"></span> Processing payment...';
+      paid=await chargeCard({
+        name, phone, pickupDate:isoDay(pickupSel),
         items:lines.map(l=>({id:l.id,qty:l.qty})),
         delivery, address:delivery?S.delivery.address:'',
         allergies:allergies.join(', '), note
+      }, total+fee, name, email);
+      if(!paid.paid){
+        if(paid.unsure){   // leave the button locked so nobody pays twice
+          btn.textContent='Please contact us';
+          status.style.display='block';status.className='err';
+          status.innerHTML="We couldn't confirm your payment. <strong>Please don't try again yet.</strong> Email "+mail+" and we'll check for you.";
+        } else fail(paid.message);
+        return;
+      }
+      payload['Square Order ID']=paid.orderId;
+    }
+
+    try{
+      const res=await fetch(`https://formspree.io/f/${FORMSPREE_ID}`,{
+        method:'POST',
+        headers:{'Content-Type':'application/json','Accept':'application/json'},
+        body:JSON.stringify(payload)
       });
-      payload['Square Order ID']=square.orderId;
+      if(!res.ok) throw new Error('Formspree '+res.status);
+    }catch(e){
+      if(!paid) throw e;   // if already paid, the order is in Square, so still confirm it
+      console.error(e);
     }
 
-    const res=await fetch(`https://formspree.io/f/${FORMSPREE_ID}`,{
-      method:'POST',
-      headers:{'Content-Type':'application/json','Accept':'application/json'},
-      body:JSON.stringify(payload)
-    });
-    if(!res.ok) throw new Error('Formspree '+res.status);
-
-    if(square){
-      btn.innerHTML='Opening Square…';
-      window.location.href=square.url;
-      return;
-    }
-
+    orderSent=true;
     btn.innerHTML='✦ Order Sent!';
     status.style.display='block';status.className='ok';
     const payText=S.pay==='venmo'
       ?`Please pay via Venmo to complete your order:<br><br>
         <a href="https://venmo.com/wildnunnbakery" target="_blank" rel="noopener" style="display:inline-block;background:#008CFF;color:#fff;font-family:'Cinzel',serif;font-size:.65rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;padding:.75rem 1.4rem;text-decoration:none;">💙 Pay with Venmo @wildnunnbakery →</a>
         <br><br><span style="font-size:.82rem;color:var(--muted);">Include your name and order total in the Venmo note. Sarah will confirm your order once payment is received.</span>`
+      :paid
+      ?`<strong>Paid by card.</strong>`+(paid.receiptUrl?` <a href="${paid.receiptUrl}" target="_blank" rel="noopener" style="color:var(--rose)">View your receipt</a>`:'')
       :`Please bring cash to pickup.`;
     status.innerHTML=`✦ Your order for ${delivery?'delivery':'pickup'} on <strong>${pickupDateStr}</strong> has been sent to Sarah!<br><br><strong>Order Total: ${totalText}</strong><br><br>${payText}`;
     status.scrollIntoView({behavior:'smooth',block:'center'});
   } catch(err){
     console.error(err);
-    btn.disabled=false;btn.innerHTML='Submit Pre-Order';
-    status.style.display='block';status.className='err';
-    status.innerHTML='Something went wrong. Please try again, or email us at <a href="mailto:wildnunnbakery@gmail.com" style="color:var(--rose)">wildnunnbakery@gmail.com</a>';
+    fail('Something went wrong. Please try again, or email us at '+mail);
   }
-}
-
-// Customer coming back from Square checkout
-if(new URLSearchParams(location.search).get('checkout')==='done'){
-  const st=document.getElementById('form-status');
-  st.style.display='block';st.className='ok';
-  st.textContent="✦ Thank you! Square will show your receipt, and Sarah will see your paid order.";
-  setTimeout(()=>st.scrollIntoView({block:'center'}),300);
 }
 
 // ─────────────────────────────────────────
